@@ -1,0 +1,104 @@
+/* ============================================================
+   Lumen Estudio Fotográfico - tema oscuro (igual a las capturas)
+   ============================================================ */
+
+.root {
+    -fx-background-color: #0b0b0d;
+    -fx-font-family: "SansSerif";
+}
+
+.label {
+    -fx-text-fill: #e8e8ea;
+}
+
+.titulo {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.seccion {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.ayuda {
+    -fx-text-fill: #9a9aa2;
+    -fx-font-size: 11px;
+}
+
+.campo {
+    -fx-background-color: #17171a;
+    -fx-background-radius: 5;
+    -fx-text-fill: #e8e8ea;
+    -fx-prompt-text-fill: #6c6c74;
+    -fx-padding: 6 8 6 8;
+    -fx-border-color: #2a2a2f;
+    -fx-border-radius: 5;
+}
+
+.campo:disabled {
+    -fx-opacity: 0.45;
+}
+
+.combo {
+    -fx-background-color: #17171a;
+    -fx-background-radius: 5;
+    -fx-text-fill: #e8e8ea;
+    -fx-border-color: #2a2a2f;
+    -fx-border-radius: 5;
+}
+
+.button {
+    -fx-background-color: #26262b;
+    -fx-background-radius: 7;
+    -fx-text-fill: #e8e8ea;
+    -fx-padding: 7 16 7 16;
+}
+
+.button:hover {
+    -fx-background-color: #35353d;
+}
+
+.button-primario {
+    -fx-background-color: #2f6fd0;
+    -fx-text-fill: #ffffff;
+}
+
+.button-primario:hover {
+    -fx-background-color: #3d7fe0;
+}
+
+/* Cabecera y celdas de la tabla principal */
+.tabla {
+    -fx-background-color: transparent;
+    -fx-table-cell-border-color: transparent;
+}
+
+.tabla .column-header {
+    -fx-background-color: #131316;
+    -fx-text-fill: #cfcfd6;
+}
+
+.tabla .column-header .label {
+    -fx-text-fill: #cfcfd6;
+    -fx-alignment: center-left;
+}
+
+.tabla .table-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e8e8ea;
+    -fx-padding: 8 10 8 10;
+}
+
+.tabla .table-row-cell:filled:selected {
+    -fx-background-color: #1d3f66;
+}
+
+.tabla .table-row-cell:filled:hover {
+    -fx-background-color: #1a1a1f;
+}
+
+.check-box {
+    -fx-text-fill: #e8e8ea;
+}
