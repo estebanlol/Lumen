@@ -1,6 +1,6 @@
 package com.example.lumen.controller;
 
-import com.example.lumen.modelo.Session;
+import com.example.lumen.modelo.Sesion;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -21,12 +21,12 @@ import java.net.URL;
 public class PrincipalController {
 
     @FXML private TextField campoBusqueda;
-    @FXML private TableView<Session> tablaSesiones;
-    @FXML private TableColumn<Session, String> colCodigo;
-    @FXML private TableColumn<Session, String> colTipo;
-    @FXML private TableColumn<Session, String> colCliente;
-    @FXML private TableColumn<Session, String> colEstado;
-    @FXML private TableColumn<Session, String> colPrecio;
+    @FXML private TableView<Sesion> tablaSesiones;
+    @FXML private TableColumn<Sesion, String> colCodigo;
+    @FXML private TableColumn<Sesion, String> colTipo;
+    @FXML private TableColumn<Sesion, String> colCliente;
+    @FXML private TableColumn<Sesion, String> colEstado;
+    @FXML private TableColumn<Sesion, String> colPrecio;
     @FXML private Button btnNuevo;
     @FXML private Button btnEditar;
     @FXML private Button btnEliminar;

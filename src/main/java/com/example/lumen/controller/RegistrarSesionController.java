@@ -1,8 +1,8 @@
 package com.example.lumen.controller;
 
-import com.example.lumen.modelo.TipoCobertura;
-import com.example.lumen.modelo.TipoFondo;
-import com.example.lumen.modelo.TipoSesion;
+import com.example.lumen.enums.TipoCobertura;
+import com.example.lumen.enums.TipoFondo;
+import com.example.lumen.enums.TipoSesion;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;

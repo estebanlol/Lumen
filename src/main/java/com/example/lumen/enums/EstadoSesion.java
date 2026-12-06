@@ -1,4 +1,4 @@
-package com.example.lumen.modelo;
+package com.example.lumen.enums;
 
 /**
  * Etapas por las que pasa una sesión, en orden:

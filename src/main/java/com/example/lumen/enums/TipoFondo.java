@@ -1,4 +1,4 @@
-package com.example.lumen.modelo;
+package com.example.lumen.enums;
 
 /**
  * Tipo de fondo de un retrato (columna sesion.tipo_fondo).
@@ -30,14 +30,15 @@ public enum TipoFondo {
 
     public static TipoFondo desdeTexto(String texto) {
         if (texto == null || texto.isBlank()) {
-            return ESTUDIO;
+            throw new IllegalArgumentException("El tipo de fondo es obligatorio");
         }
+
         String limpio = texto.trim().toUpperCase();
         for (TipoFondo f : values()) {
             if (f.name().equals(limpio) || f.etiqueta.equalsIgnoreCase(limpio)) {
                 return f;
             }
         }
-        return ESTUDIO;
+        throw new IllegalArgumentException("Tipo de fondo inválido: " + texto);
     }
 }

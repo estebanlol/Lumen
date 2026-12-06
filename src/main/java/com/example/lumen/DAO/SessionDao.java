@@ -1,22 +1,23 @@
 package com.example.lumen.DAO;
 
-import com.example.lumen.modelo.Session;
+import com.example.lumen.interfaces.InterfaceDao;
+import com.example.lumen.modelo.Sesion;
 
 import java.util.List;
 
-public class SessionDao implements InterfaceDao{
+public class SessionDao implements InterfaceDao {
     @Override
-    public List<Session> mostrarTodo() {
+    public List<Sesion> mostrarTodo() {
         return List.of();
     }
 
     @Override
-    public void agregar(Session session) {
+    public void agregar(Sesion sesion) {
 
     }
 
     @Override
-    public void eliminar(Session session) {
+    public void eliminar(Sesion sesion) {
 
     }
 
