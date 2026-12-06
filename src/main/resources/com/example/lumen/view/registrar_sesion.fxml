@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Ventana 2: Registrar sesión (captura interfas1.png) -->
+<VBox spacing="12.0" stylesheets="@styles.css" styleClass="root"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.example.lumen.controller.RegistrarSesionController">
+    <padding>
+        <Insets top="16.0" right="18.0" bottom="16.0" left="18.0"/>
+    </padding>
+
+    <Label text="Registrar sesión" styleClass="titulo"/>
+
+    <!-- ============================ CLIENTE ============================ -->
+    <Label text="Cliente" styleClass="seccion"/>
+    <Label text="Cliente registrado" styleClass="ayuda"/>
+
+    <HBox spacing="12.0" alignment="CENTER_LEFT">
+        <ComboBox fx:id="comboCliente" styleClass="combo" promptText="Seleccione un cliente"
+                  HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <CheckBox fx:id="chkNuevoCliente" text="Registrar nuevo cliente"/>
+    </HBox>
+
+    <GridPane hgap="10.0" vgap="8.0">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="RUT" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Nombre completo" GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Correo" GridPane.columnIndex="2" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Teléfono" GridPane.columnIndex="3" GridPane.rowIndex="0" styleClass="ayuda"/>
+
+        <TextField fx:id="txtRut" GridPane.rowIndex="1" styleClass="campo" promptText="12.345.678-5" disable="true"/>
+        <TextField fx:id="txtNombre" GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="campo"
+                   promptText="Nombre y apellidos" disable="true"/>
+        <TextField fx:id="txtCorreo" GridPane.columnIndex="2" GridPane.rowIndex="1" styleClass="campo"
+                   promptText="correo@ejemplo.cl" disable="true"/>
+        <TextField fx:id="txtTelefono" GridPane.columnIndex="3" GridPane.rowIndex="1" styleClass="campo"
+                   promptText="9 dígitos" disable="true"/>
+    </GridPane>
+
+    <Label fx:id="ayudaCliente" text="Los datos del cliente se habilitan solo al marcar Registrar nuevo cliente."
+           styleClass="ayuda"/>
+
+    <!-- ============================ SESIÓN ============================ -->
+    <Label text="Sesión" styleClass="seccion"/>
+
+    <GridPane hgap="10.0" vgap="8.0">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="33" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="33" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="34" hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Tipo" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Código" GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Descripción" GridPane.columnIndex="2" GridPane.rowIndex="0" styleClass="ayuda"/>
+
+        <ComboBox fx:id="comboTipo" styleClass="combo" GridPane.rowIndex="1" promptText="Retrato"/>
+        <!-- Se genera solo y no se puede modificar -->
+        <TextField fx:id="txtCodigo" GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="campo"
+                   promptText="RET-0123" editable="false"/>
+        <TextField fx:id="txtDescripcion" GridPane.columnIndex="2" GridPane.rowIndex="1" styleClass="campo"
+                   promptText="Sesión familiar"/>
+
+        <Label text="Lugar" GridPane.rowIndex="2" styleClass="ayuda"/>
+        <Label text="Fecha" GridPane.columnIndex="1" GridPane.rowIndex="2" styleClass="ayuda"/>
+        <Label text="Duración en horas (1 a 12)" GridPane.columnIndex="2" GridPane.rowIndex="2" styleClass="ayuda"/>
+
+        <TextField fx:id="txtLugar" GridPane.rowIndex="3" styleClass="campo" promptText="Estudio Lumen"/>
+        <DatePicker fx:id="dateFecha" GridPane.columnIndex="1" GridPane.rowIndex="3" styleClass="campo"/>
+        <TextField fx:id="txtDuracion" GridPane.columnIndex="2" GridPane.rowIndex="3" styleClass="campo"
+                   promptText="2"/>
+    </GridPane>
+
+    <!-- ==================== DATOS PROPIOS DEL TIPO ==================== -->
+    <Label text="Datos propios del tipo" styleClass="seccion"/>
+
+    <GridPane hgap="10.0" vgap="8.0">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Personas (1 a 10)" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Fondo" GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Invitados" GridPane.columnIndex="2" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Fotógrafos" GridPane.columnIndex="3" GridPane.rowIndex="0" styleClass="ayuda"/>
+
+        <TextField fx:id="txtPersonas" GridPane.rowIndex="1" styleClass="campo" promptText="4"/>
+        <ComboBox fx:id="comboFondo" styleClass="combo" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                  promptText="Estudio"/>
+        <TextField fx:id="txtInvitados" GridPane.columnIndex="2" GridPane.rowIndex="1" styleClass="campo"
+                   promptText="10 a 500" disable="true"/>
+        <TextField fx:id="txtFotografos" GridPane.columnIndex="3" GridPane.rowIndex="1" styleClass="campo"
+                   promptText="1 a 3" disable="true"/>
+
+        <Label text="Asistentes" GridPane.rowIndex="2" styleClass="ayuda"/>
+        <Label text="Cobertura" GridPane.columnIndex="1" GridPane.rowIndex="2" styleClass="ayuda"/>
+
+        <TextField fx:id="txtAsistentes" GridPane.rowIndex="3" styleClass="campo" promptText="10 a 1.000"
+                   disable="true"/>
+        <ComboBox fx:id="comboCobertura" styleClass="combo" GridPane.columnIndex="1" GridPane.rowIndex="3"
+                  promptText="Conferencia" disable="true"/>
+    </GridPane>
+
+    <!-- ============================ ACCIONES ============================ -->
+    <HBox spacing="10.0" alignment="CENTER_LEFT">
+        <Button fx:id="btnGuardar" text="Guardar" onAction="#onGuardar" styleClass="button, button-primario"/>
+        <Button fx:id="btnCancelar" text="Cancelar" onAction="#onCancelar" styleClass="button"/>
+    </HBox>
+</VBox>
