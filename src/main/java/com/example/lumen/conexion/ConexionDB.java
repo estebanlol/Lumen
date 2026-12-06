@@ -7,6 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLDataException;
@@ -22,25 +25,49 @@ public class ConexionDB {
 
     private ConexionDB() {}
 
-    // Carga .env una sola vez al cargar la clase
     static {
         loadDotenvIfPresent();
     }
 
     private static void loadDotenvIfPresent() {
         try {
-            Dotenv dotenv = Dotenv.configure()
-                    .filename("/.env")           // busca .env en working directory
-                    .ignoreIfMissing()          // no falla si no existe (prod)
-                    .load();
-            dotenv.entries().forEach(e -> ENV_CACHE.put(e.getKey(), e.getValue()));
-            log.debug("Cargadas {} variables desde .env", ENV_CACHE.size());
+            // Buscar .env en working directory Y en parent directories (hasta encontrar pom.xml)
+            Path envPath = findDotenvPath();
+            if (envPath != null) {
+                Dotenv dotenv = Dotenv.configure()
+                        .directory(envPath.getParent().toString())
+                        .filename(envPath.getFileName().toString())
+                        .ignoreIfMissing()
+                        .load();
+                dotenv.entries().forEach(e -> ENV_CACHE.put(e.getKey(), e.getValue()));
+                log.debug("Cargadas {} variables desde {}", ENV_CACHE.size(), envPath);
+            } else {
+                log.debug("No se encontró .env en proyecto");
+            }
         } catch (Exception e) {
-            log.debug("No se cargó .env (usando variables de entorno del sistema): {}", e.getMessage());
+            log.debug("Error cargando .env: {}", e.getMessage());
         }
     }
 
-    // Busca primero en .env cacheado, luego en System.getenv()
+    private static Path findDotenvPath() {
+        String envFile = System.getProperty("env.file", "credential.env");
+
+        Path current = Paths.get(System.getProperty("user.dir"));
+        while (current != null) {
+            Path env = current.resolve(envFile);
+            if (Files.exists(env)) return env;
+
+            if (!envFile.equals(".env")) {
+                Path std = current.resolve(".env");
+                if (Files.exists(std)) return std;
+            }
+            Path pom = current.resolve("pom.xml");
+            if (Files.exists(pom)) break;
+            current = current.getParent();
+        }
+        return null;
+    }
+
     private static String getEnv(String key) {
         String v = ENV_CACHE.get(key);
         if (v != null) return v;
@@ -56,10 +83,6 @@ public class ConexionDB {
         return dataSource;
     }
 
-    // Package-private para tests
-    static synchronized void setDataSource(DataSource ds) {
-        dataSource = ds;
-    }
 
     private static DataSource buildDataSource() {
         String url = getEnv("DB_URL");
@@ -71,7 +94,6 @@ public class ConexionDB {
         cfg.setUsername(user);
         cfg.setPassword(pass);
         cfg.setMaximumPoolSize(10);
-        // cfg.setLeakDetectionThreshold(30_000);
 
         return new HikariDataSource(cfg);
     }
