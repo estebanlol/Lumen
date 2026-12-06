@@ -17,5 +17,7 @@ public class HelloApplication extends Application {
         stage.setScene(scene);
         stage.show();
         ConexionDB.probarConexion();
+        System.out.println("Working dir: " + System.getProperty("user.dir"));
+        System.out.println(".env existe: " + new java.io.File(".env").exists());
     }
 }
