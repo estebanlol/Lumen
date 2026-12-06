@@ -3,6 +3,8 @@ module com.example.lumen {
     requires javafx.fxml;
     requires java.sql;
     requires io.github.cdimascio.dotenv.java;
+    requires com.zaxxer.hikari;
+    requires org.slf4j;
 
 
     opens com.example.lumen to javafx.fxml;
