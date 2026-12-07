@@ -39,6 +39,9 @@
         </placeholder>
     </TableView>
 
+    <!-- Mensajes de éxito / error / información -->
+    <Label fx:id="lblMensaje" text="" wrapText="true" minHeight="36.0" styleClass="ayuda"/>
+
     <HBox spacing="10.0" alignment="CENTER_LEFT">
         <Button fx:id="btnNuevo"   text="+ Nuevo"   onAction="#onNuevo"   styleClass="button, button-primario"/>
         <Button fx:id="btnEditar"  text="Editar"    onAction="#onEditar"  styleClass="button"/>

@@ -1,8 +1,17 @@
 package com.example.lumen.controller;
 
+import com.example.lumen.DAO.SessionDao;
+import com.example.lumen.enums.EstadoSesion;
 import com.example.lumen.enums.TipoCobertura;
 import com.example.lumen.enums.TipoFondo;
 import com.example.lumen.enums.TipoSesion;
+import com.example.lumen.interfaces.InterfaceDao;
+import com.example.lumen.interfaces.Retoque;
+import com.example.lumen.modelo.Boda;
+import com.example.lumen.modelo.Cliente;
+import com.example.lumen.modelo.Corporativo;
+import com.example.lumen.modelo.Retrato;
+import com.example.lumen.modelo.Sesion;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -13,16 +22,46 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
+import java.time.LocalDate;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
  * Ventana 2: Registrar sesión (cliente + sesión + datos propios del tipo).
  * Esta clase ya implementa el comportamiento de la interfaz:
  *  - los datos del cliente solo se habilitan con "Registrar nuevo cliente";
- *  - los campos propios cambian según el tipo de sesión elegido.
+ *  - los campos propios cambian según el tipo de sesión elegido;
+ *  - valida todo antes de guardar y avisa en lblMensaje (éxito / info / error);
+ *  - sirve también para editar una sesión existente (cargarSesion).
  */
 public class RegistrarSesionController {
 
+    private static final Locale LOCALE_CL = Locale.of("es", "CL");
+
+    /**
+     * Número siguiente del código por tipo (RET-0001, BOD-0001...).
+     * TODO: al implementar SessionDao, pedir el próximo número real a la BD
+     *       y comprobar que el código no esté repetido (regla C5).
+     */
+    private static final Map<TipoSesion, AtomicInteger> SIGUIENTE =
+            new EnumMap<>(TipoSesion.class);
+
+    static {
+        for (TipoSesion tipo : TipoSesion.values()) {
+            SIGUIENTE.put(tipo, new AtomicInteger(1));
+        }
+    }
+
+    // Sesión que se está editando; null = modo registro
+    private Sesion sesionEditando;
+
+    // Mismo DAO que usa la ventana 1 (hoy es un stub; ver pendientes)
+    private final InterfaceDao interfaceDao = new SessionDao();
+
     // ---------------------------- Cliente ----------------------------
-    // TODO: cambiar a ComboBox<Cliente> cuando la clase Cliente esté completa
+    // TODO: cambiar a ComboBox<Cliente> y poblarlo desde ClienteDao
     @FXML private ComboBox<Object> comboCliente;
     @FXML private CheckBox chkNuevoCliente;
     @FXML private TextField txtRut;
@@ -50,12 +89,14 @@ public class RegistrarSesionController {
     // ---------------------------- Acciones ---------------------------
     @FXML private Button btnGuardar;
     @FXML private Button btnCancelar;
+    @FXML private Label lblMensaje;
 
     @FXML
     private void initialize() {
         configurarCliente();
         configurarCombos();
         configurarTipo();
+        mostrarInfo("Los campos propios se habilitan según el tipo de sesión elegido.");
     }
 
     /** Marcar "Registrar nuevo cliente" habilita RUT, nombre, correo y teléfono. */
@@ -75,6 +116,22 @@ public class RegistrarSesionController {
 
     /** Combos con los enums: muestran la etiqueta bonita, guardan el enum. */
     private void configurarCombos() {
+        // El combo de cliente muestra el nombre completo del objeto Cliente
+        comboCliente.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Object objeto) {
+                if (objeto instanceof Cliente cliente) {
+                    return cliente.getNombreCompleto();
+                }
+                return objeto == null ? "" : String.valueOf(objeto);
+            }
+
+            @Override
+            public Object fromString(String texto) {
+                return texto;
+            }
+        });
+
         comboTipo.getItems().setAll(TipoSesion.values());
         comboTipo.setConverter(new StringConverter<>() {
             @Override public String toString(TipoSesion t) { return t == null ? "" : t.getEtiqueta(); }
@@ -116,18 +173,276 @@ public class RegistrarSesionController {
 
         txtAsistentes.setDisable(!esEvento);
         comboCobertura.setDisable(!esEvento);
+
+        // Vista previa del código que se asignará al guardar
+        if (sesionEditando == null) {
+            txtCodigo.setText(proximoCodigo(tipo));
+        }
     }
+
+    // ------------------------- Guardar / cancelar -------------------------
 
     @FXML
     private void onGuardar() {
-        // TODO (cuando existan GestorSesiones y los DAO):
-        //   validar rangos -> construir la subclase con SesionFactory
-        //   -> asignar el código único -> dao.agregar(sesion) -> volver a la ventana 1
+        try {
+            TipoSesion tipo = comboTipo.getValue();
+            if (tipo == null) {
+                throw new IllegalArgumentException("Elija el tipo de sesión.");
+            }
+            if (sesionEditando != null && tipo != tipoDe(sesionEditando)) {
+                throw new IllegalArgumentException(
+                        "No se puede cambiar el tipo de una sesión ya registrada.");
+            }
+
+            // Datos comunes de la sesión
+            String descripcion = requerido(txtDescripcion, "La descripción");
+            String lugar = requerido(txtLugar, "El lugar");
+            LocalDate fecha = dateFecha.getValue();
+            if (fecha == null) {
+                throw new IllegalArgumentException("Seleccione la fecha de la sesión.");
+            }
+            int duracion = entero(txtDuracion, "La duración", 1, 12);
+            Cliente cliente = obtenerCliente();
+
+            Sesion sesion;
+            if (sesionEditando != null) {
+                // Modo edición: actualiza la misma instancia
+                sesion = sesionEditando;
+                sesion.setDescripcion(descripcion);
+                sesion.setLugar(lugar);
+                sesion.setFecha(fecha);
+                sesion.setDuracionHoras(duracion);
+                sesion.setCliente(cliente);
+                actualizarPropios(tipo, sesion);
+                mostrarExito("Sesión " + describir(sesion) + " actualizada · "
+                        + formatearCosto(sesion.calcularValor()));
+            } else {
+                // Modo registro: construye la subclase según el tipo
+                String codigo = tomarCodigo(tipo);
+                sesion = crear(tipo, codigo, descripcion, lugar, fecha, duracion, cliente);
+                interfaceDao.agregar(sesion);   // TODO: SessionDao aún no persiste
+                StringBuilder mensaje = new StringBuilder("Sesión " + describir(sesion)
+                        + " registrada · " + formatearCosto(sesion.calcularValor()));
+                if (sesion instanceof Retoque retoque) {
+                    mensaje.append(" · ").append(retoque.calcularRetoque()).append(" h de retoque");
+                }
+                mostrarExito(mensaje.toString());
+                limpiarSesion();
+            }
+        } catch (IllegalArgumentException e) {
+            mostrarError(e.getMessage());
+        } catch (Exception e) {
+            mostrarError("No se pudo guardar: " + e.getMessage());
+        }
     }
 
     @FXML
     private void onCancelar() {
         Stage ventana = (Stage) btnCancelar.getScene().getWindow();
         ventana.close();
+    }
+
+    // --------------------------- Modo edición ---------------------------
+
+    /**
+     * Llena el formulario con una sesión existente.
+     * Lo llama PrincipalController después de cargar el FXML.
+     */
+    public void cargarSesion(Sesion sesion) {
+        this.sesionEditando = sesion;
+
+        chkNuevoCliente.setSelected(false);
+        comboCliente.setValue(sesion.getCliente());
+        comboTipo.setValue(tipoDe(sesion));     // dispara aplicarTipo()
+        txtCodigo.setText(sesion.getCodigo());
+        txtDescripcion.setText(sesion.getDescripcion());
+        txtLugar.setText(sesion.getLugar());
+        dateFecha.setValue(sesion.getFecha());
+        txtDuracion.setText(String.valueOf(sesion.getDuracionHoras()));
+
+        if (sesion instanceof Retrato retrato) {
+            txtPersonas.setText(String.valueOf(retrato.getCantPersonas()));
+            comboFondo.setValue(retrato.getTipoFondo());
+        } else if (sesion instanceof Boda boda) {
+            txtInvitados.setText(String.valueOf(boda.getCantInvitados()));
+            txtFotografos.setText(String.valueOf(boda.getCantFotografos()));
+        } else if (sesion instanceof Corporativo corporativo) {
+            txtAsistentes.setText(String.valueOf(corporativo.getCantAsistentes()));
+            comboCobertura.setValue(corporativo.getTipoCobertura());
+        }
+
+        // El tipo y el código no se pueden tocar una vez registrada (C5)
+        comboTipo.setDisable(true);
+        btnGuardar.setText("Guardar cambios");
+        mostrarInfo("Editando " + describir(sesion) + ".");
+    }
+
+    // --------------------------- Utilidades ---------------------------
+
+    /** Crea la subclase que corresponde según el tipo. */
+    private Sesion crear(TipoSesion tipo, String codigo, String descripcion, String lugar,
+                         LocalDate fecha, int duracion, Cliente cliente) {
+        return switch (tipo) {
+            case RETRATO -> new Retrato(codigo, descripcion, lugar, fecha, duracion,
+                    EstadoSesion.AGENDADA, cliente,
+                    entero(txtPersonas, "Personas", 1, 10), exigirFondo());
+            case BODA -> new Boda(codigo, descripcion, lugar, fecha, duracion,
+                    EstadoSesion.AGENDADA, cliente,
+                    entero(txtInvitados, "Invitados", 10, 500),
+                    entero(txtFotografos, "Fotógrafos", 1, 3));
+            case EVENTO_CORPORATIVO -> new Corporativo(codigo, descripcion, lugar, fecha, duracion,
+                    EstadoSesion.AGENDADA, cliente,
+                    entero(txtAsistentes, "Asistentes", 10, 1000), exigirCobertura());
+        };
+    }
+
+    /** Actualiza los campos propios de la sesión que ya existe. */
+    private void actualizarPropios(TipoSesion tipo, Sesion sesion) {
+        switch (tipo) {
+            case RETRATO -> {
+                Retrato retrato = (Retrato) sesion;
+                retrato.setCantPersonas(entero(txtPersonas, "Personas", 1, 10));
+                retrato.setTipoFondo(exigirFondo());
+            }
+            case BODA -> {
+                Boda boda = (Boda) sesion;
+                boda.setCantInvitados(entero(txtInvitados, "Invitados", 10, 500));
+                boda.setCantFotografos(entero(txtFotografos, "Fotógrafos", 1, 3));
+            }
+            case EVENTO_CORPORATIVO -> {
+                Corporativo corporativo = (Corporativo) sesion;
+                corporativo.setCantAsistentes(entero(txtAsistentes, "Asistentes", 10, 1000));
+                corporativo.setTipoCobertura(exigirCobertura());
+            }
+        }
+    }
+
+    /** Cliente nuevo (si está marcado) o el elegido en el combo. */
+    private Cliente obtenerCliente() {
+        if (chkNuevoCliente.isSelected()) {
+            String rut = requerido(txtRut, "El RUT");
+            String nombre = requerido(txtNombre, "El nombre completo");
+            String correo = requerido(txtCorreo, "El correo");
+            if (!correo.matches("[\\w.+-]+@[\\w-]+\\.[\\w.]+")) {
+                throw new IllegalArgumentException("El correo no tiene un formato válido.");
+            }
+            String telefono = requerido(txtTelefono, "El teléfono");
+            if (!telefono.matches("\\d{9}")) {
+                throw new IllegalArgumentException("El teléfono debe tener exactamente 9 dígitos.");
+            }
+            return new Cliente(0, "", nombre, correo, telefono);
+        }
+        if (comboCliente.getValue() instanceof Cliente cliente) {
+            return cliente;
+        }
+        throw new IllegalArgumentException(
+                "Seleccione un cliente o marque Registrar nuevo cliente.");
+    }
+
+    /** Borra los datos de la sesión (conserva tipo y cliente) para el siguiente registro. */
+    private void limpiarSesion() {
+        txtCodigo.setText(proximoCodigo(comboTipo.getValue()));
+        txtDescripcion.clear();
+        txtLugar.clear();
+        dateFecha.setValue(null);
+        txtDuracion.clear();
+        txtPersonas.clear();
+        txtInvitados.clear();
+        txtFotografos.clear();
+        txtAsistentes.clear();
+        comboFondo.setValue(null);
+        comboCobertura.setValue(null);
+    }
+
+    // --------------------------- Validaciones ---------------------------
+
+    private String requerido(TextField campo, String etiqueta) {
+        String texto = campo.getText() == null ? "" : campo.getText().trim();
+        if (texto.isEmpty()) {
+            throw new IllegalArgumentException(etiqueta + " es obligatorio.");
+        }
+        return texto;
+    }
+
+    private int entero(TextField campo, String etiqueta, int minimo, int maximo) {
+        String texto = campo.getText() == null ? "" : campo.getText().trim();
+        int valor;
+        try {
+            valor = Integer.parseInt(texto);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    etiqueta + ": ingrese un número entre " + minimo + " y " + maximo + ".");
+        }
+        if (valor < minimo || valor > maximo) {
+            throw new IllegalArgumentException(
+                    etiqueta + ": debe estar entre " + minimo + " y " + maximo + ".");
+        }
+        return valor;
+    }
+
+    private TipoFondo exigirFondo() {
+        if (comboFondo.getValue() == null) {
+            throw new IllegalArgumentException("Elija el tipo de fondo.");
+        }
+        return comboFondo.getValue();
+    }
+
+    private TipoCobertura exigirCobertura() {
+        if (comboCobertura.getValue() == null) {
+            throw new IllegalArgumentException("Elija el tipo de cobertura.");
+        }
+        return comboCobertura.getValue();
+    }
+
+    // --------------------------- Códigos (C5) ---------------------------
+
+    /** Vista previa del próximo código sin consumirlo: RET-0001. */
+    private String proximoCodigo(TipoSesion tipo) {
+        return String.format("%s-%04d", tipo.getPrefijo(), SIGUIENTE.get(tipo).get());
+    }
+
+    /** Entrega y consume el próximo código del tipo. */
+    private String tomarCodigo(TipoSesion tipo) {
+        return String.format("%s-%04d", tipo.getPrefijo(), SIGUIENTE.get(tipo).getAndIncrement());
+    }
+
+    // --------------------------- Mensajes ---------------------------
+
+    /** RET-0123 (Retrato) */
+    private String describir(Sesion sesion) {
+        return sesion.getCodigo() + " (" + tipoDe(sesion).getEtiqueta() + ")";
+    }
+
+    private TipoSesion tipoDe(Sesion sesion) {
+        if (sesion instanceof Retrato) {
+            return TipoSesion.RETRATO;
+        }
+        if (sesion instanceof Boda) {
+            return TipoSesion.BODA;
+        }
+        return TipoSesion.EVENTO_CORPORATIVO;
+    }
+
+    private String formatearCosto(double costo) {
+        return String.format(LOCALE_CL, "$%,.0f", costo);
+    }
+
+    private void mostrarExito(String mensaje) {
+        mostrarMensaje(mensaje, "#eef5ec", "#a9cfa1", "#1e4620");
+    }
+
+    private void mostrarInfo(String mensaje) {
+        mostrarMensaje(mensaje, "#eef3f8", "#a8c1d9", "#1f3a56");
+    }
+
+    private void mostrarError(String mensaje) {
+        mostrarMensaje(mensaje, "#fbeeee", "#e0a3a3", "#8a1f1f");
+    }
+
+    private void mostrarMensaje(String mensaje, String fondo, String borde, String texto) {
+        lblMensaje.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + fondo
+                + "; -fx-border-color: " + borde + "; -fx-text-fill: " + texto
+                + "; -fx-background-radius: 5; -fx-border-radius: 5;");
+        lblMensaje.setText(mensaje);
     }
 }

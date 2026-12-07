@@ -17,8 +17,7 @@ public abstract class Sesion {
     private Cliente cliente;
 
     // Contructor
-    public Sesion(String codigo, String descripcion, String lugar, LocalDate fecha,
-                  int duracionHoras, EstadoSesion estado, Cliente cliente) {
+    protected Sesion(String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente) {
         this.codigo = codigo;
         this.descripcion = descripcion;
         this.lugar = lugar;
