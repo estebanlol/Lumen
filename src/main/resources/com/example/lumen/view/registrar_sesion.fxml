@@ -120,6 +120,9 @@
                   promptText="Conferencia" disable="true"/>
     </GridPane>
 
+    <!-- ============================ MENSAJES ============================ -->
+    <Label fx:id="lblMensaje" text="" wrapText="true" minHeight="36.0" styleClass="ayuda"/>
+
     <!-- ============================ ACCIONES ============================ -->
     <HBox spacing="10.0" alignment="CENTER_LEFT">
         <Button fx:id="btnGuardar" text="Guardar" onAction="#onGuardar" styleClass="button, button-primario"/>

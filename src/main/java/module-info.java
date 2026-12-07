@@ -5,6 +5,7 @@ module com.example.lumen {
     requires io.github.cdimascio.dotenv.java;
     requires com.zaxxer.hikari;
     requires org.slf4j;
+    requires mysql.connector.j;
 
 
     opens com.example.lumen to javafx.fxml;

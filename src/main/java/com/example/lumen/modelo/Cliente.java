@@ -1,18 +1,22 @@
 package com.example.lumen.modelo;
 
+import com.mysql.cj.util.DnsSrv;
+
 public class Cliente {
 
-    protected int id;
-    protected String nombreCompleto;
-    protected String correo;
-    protected String numero;
+    private int id;
+    private String nombreCompleto;
+    private String correo;
+    private String numero;
+    private String rut;
 
 
-    public Cliente(int id, String Pnombre, String nombreCompleto, String correo, String numero){
+    public Cliente(int id, String rut, String nombreCompleto, String correo, String numero){
         this.id = id;
         setNombreCompleto(nombreCompleto);
         setNumero(numero);
         setCorreo(correo);
+        setRut(rut);
     }
 
     public int getId() {
@@ -21,6 +25,14 @@ public class Cliente {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getRut() {
+        return rut;
+    }
+
+    public void setRut(String rut) {
+        this.rut = rut;
     }
 
     public String getNombreCompleto() {
