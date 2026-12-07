@@ -1,4 +1,4 @@
-package com.example.lumen.modelo;
+package com.example.lumen.enums;
 
 /**
  * Los 3 tipos de sesión del caso, con su id en la tabla tipo_sesion

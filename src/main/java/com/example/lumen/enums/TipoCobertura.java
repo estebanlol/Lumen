@@ -1,4 +1,4 @@
-package com.example.lumen.modelo;
+package com.example.lumen.enums;
 
 /**
  * Cobertura de un evento corporativo (columna sesion.tipo_cobertura).
