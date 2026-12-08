@@ -13,19 +13,25 @@ import com.example.lumen.modelo.Corporativo;
 import com.example.lumen.modelo.Retrato;
 import com.example.lumen.modelo.Sesion;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
+import java.net.URL;
 import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -87,7 +93,7 @@ public class RegistrarSesionController {
     @FXML private ComboBox<TipoCobertura> comboCobertura;
 
     // ---------------------------- Acciones ---------------------------
-    @FXML private Button btnGuardar;
+    @FXML private Button btnAgregar;
     @FXML private Button btnCancelar;
     @FXML private Label lblMensaje;
 
@@ -182,6 +188,49 @@ public class RegistrarSesionController {
 
     // ------------------------- Guardar / cancelar -------------------------
 
+    /**
+     * Botón "Agregar": abre la ventana de confirmación "¿Está seguro?"
+     * con los botones Sí / No, y solo si responde Sí se agrega (o se
+     * guardan los cambios, si se está editando una sesión existente).
+     */
+    @FXML
+    private void onAgregar() {
+        boolean editando = sesionEditando != null;
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle(editando ? "Guardar cambios" : "Agregar sesión");
+        confirmacion.setHeaderText(editando
+                ? "¿Está seguro de guardar los cambios?"
+                : "¿Está seguro de agregar esta sesión?");
+        confirmacion.setContentText(editando
+                ? "Se actualizarán los datos de la sesión existente."
+                : "Se agregarán los datos del cliente y de la sesión.");
+
+        // Botones personalizados: Sí / No
+        ButtonType si = new ButtonType("Sí", ButtonBar.ButtonData.YES);
+        ButtonType no = new ButtonType("No", ButtonBar.ButtonData.NO);
+        confirmacion.getButtonTypes().setAll(si, no);
+
+        // Mismo diseño que el resto de la aplicación (tema oscuro)
+        estilizarDialogo(confirmacion);
+        confirmacion.getDialogPane().lookupButton(si).getStyleClass().add("button-primario");
+
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+        if (respuesta.isEmpty() || respuesta.get() != si) {
+            mostrarInfo("Operación cancelada.");
+            return;
+        }
+        onGuardar();   // recién aquí se agrega / se guardan los cambios
+    }
+
+    /** Aplica el styles.css de la app al diálogo para que luzca igual. */
+    private void estilizarDialogo(Dialog<?> dialogo) {
+        URL css = getClass().getResource("/com/example/lumen/view/styles.css");
+        if (css != null) {
+            dialogo.getDialogPane().getStylesheets().add(css.toExternalForm());
+        }
+    }
+
     @FXML
     private void onGuardar() {
         try {
@@ -219,7 +268,8 @@ public class RegistrarSesionController {
             } else {
                 // Modo registro: construye la subclase según el tipo
                 String codigo = tomarCodigo(tipo);
-                sesion = crear(tipo, codigo, descripcion, lugar, fecha, duracion, cliente);
+                // id = 0: la BD lo asignará con autoincremento al persistir
+                sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, cliente);
                 interfaceDao.agregar(sesion);   // TODO: SessionDao aún no persiste
                 StringBuilder mensaje = new StringBuilder("Sesión " + describir(sesion)
                         + " registrada · " + formatearCosto(sesion.calcularValor()));
@@ -273,24 +323,24 @@ public class RegistrarSesionController {
 
         // El tipo y el código no se pueden tocar una vez registrada (C5)
         comboTipo.setDisable(true);
-        btnGuardar.setText("Guardar cambios");
+        btnAgregar.setText("Guardar cambios");
         mostrarInfo("Editando " + describir(sesion) + ".");
     }
 
     // --------------------------- Utilidades ---------------------------
 
     /** Crea la subclase que corresponde según el tipo. */
-    private Sesion crear(TipoSesion tipo, String codigo, String descripcion, String lugar,
+    private Sesion crear(int id, TipoSesion tipo, String codigo, String descripcion, String lugar,
                          LocalDate fecha, int duracion, Cliente cliente) {
         return switch (tipo) {
-            case RETRATO -> new Retrato(codigo, descripcion, lugar, fecha, duracion,
+            case RETRATO -> new Retrato(id, codigo, descripcion, lugar, fecha, duracion,
                     EstadoSesion.AGENDADA, cliente,
                     entero(txtPersonas, "Personas", 1, 10), exigirFondo());
-            case BODA -> new Boda(codigo, descripcion, lugar, fecha, duracion,
+            case BODA -> new Boda(id,codigo, descripcion, lugar, fecha, duracion,
                     EstadoSesion.AGENDADA, cliente,
                     entero(txtInvitados, "Invitados", 10, 500),
                     entero(txtFotografos, "Fotógrafos", 1, 3));
-            case EVENTO_CORPORATIVO -> new Corporativo(codigo, descripcion, lugar, fecha, duracion,
+            case EVENTO_CORPORATIVO -> new Corporativo(id, codigo, descripcion, lugar, fecha, duracion,
                     EstadoSesion.AGENDADA, cliente,
                     entero(txtAsistentes, "Asistentes", 10, 1000), exigirCobertura());
         };
