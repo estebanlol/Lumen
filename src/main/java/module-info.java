@@ -6,6 +6,7 @@ module com.example.lumen {
     requires com.zaxxer.hikari;
     requires org.slf4j;
     requires mysql.connector.j;
+    requires java.desktop;
 
 
     opens com.example.lumen to javafx.fxml;

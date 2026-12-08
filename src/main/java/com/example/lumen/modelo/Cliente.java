@@ -5,10 +5,11 @@ import com.mysql.cj.util.DnsSrv;
 public class Cliente {
 
     private int id;
+    private String rut;
     private String nombreCompleto;
     private String correo;
     private String numero;
-    private String rut;
+
 
 
     public Cliente(int id, String rut, String nombreCompleto, String correo, String numero){

@@ -10,8 +10,8 @@ public class Corporativo extends Sesion {
     private int cantAsistentes;
     private TipoCobertura tipoCobertura;
 
-    public Corporativo(String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantAsistentes, TipoCobertura tipoCobertura) {
-        super(codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
+    public Corporativo(int id, String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantAsistentes, TipoCobertura tipoCobertura) {
+        super(id, codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
         setCantAsistentes(cantAsistentes);
         this.tipoCobertura = tipoCobertura;
     }
