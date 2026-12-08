@@ -130,7 +130,7 @@ public class PrincipalController {
             return;
         }
         try {
-            interfaceDao.eliminar(seleccionada);
+            interfaceDao.eliminar(seleccionada.getId());
             mostrarTodo();
             mostrarExito("Sesión " + describir(seleccionada) + " eliminada.");
         } catch (Exception e) {
