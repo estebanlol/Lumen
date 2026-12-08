@@ -10,8 +10,8 @@ public class Boda extends Sesion implements Retoque {
     private int cantInvitados;      // de 10 a 500
     private int cantFotografos;     // de 1 a 3
 
-    public Boda(String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantInvitados, int cantFotografos) {
-        super(codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
+    public Boda(int id, String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantInvitados, int cantFotografos) {
+        super(id, codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
         setCantInvitados(cantInvitados);
         setCantFotografos(cantFotografos);
     }

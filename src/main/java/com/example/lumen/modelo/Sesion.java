@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 public abstract class Sesion {
 
+    private int id;
     private String codigo;
     private String descripcion;
     private String lugar;
@@ -17,7 +18,8 @@ public abstract class Sesion {
     private Cliente cliente;
 
     // Contructor
-    protected Sesion(String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente) {
+    protected Sesion(int id, String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente) {
+        this.id = id;
         this.codigo = codigo;
         this.descripcion = descripcion;
         this.lugar = lugar;
@@ -29,6 +31,15 @@ public abstract class Sesion {
 
 
     //Getter and setter
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public String getCodigo() {
         return codigo;
     }
@@ -88,6 +99,6 @@ public abstract class Sesion {
         this.cliente = cliente;
     }
 
-    // Metodo Caluclar Valor
+    // Metodo Calcular Valor
     public abstract double calcularValor();
 }
