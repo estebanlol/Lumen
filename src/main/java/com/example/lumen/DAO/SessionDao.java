@@ -2,11 +2,10 @@ package com.example.lumen.DAO;
 
 import com.example.lumen.conexion.ConexionDB;
 import com.example.lumen.enums.EstadoSesion;
+import com.example.lumen.enums.TipoCobertura;
 import com.example.lumen.enums.TipoFondo;
 import com.example.lumen.interfaces.InterfaceDao;
-import com.example.lumen.modelo.Cliente;
-import com.example.lumen.modelo.Retrato;
-import com.example.lumen.modelo.Sesion;
+import com.example.lumen.modelo.*;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -50,11 +49,19 @@ public class SessionDao implements InterfaceDao {
                                               rs.getString("correo"), rs.getString("telefono"));
 
 
-                switch(rs.getInt("id_tipo")) {
-                    case 1: // Retrato
-                        sesiones.add(new Retrato(id, codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente,
-                                rs.getInt("cantidad_personas"),
-                                TipoFondo.valueOf(rs.getString("tipo_fondo"))));
+                switch (rs.getInt("id_tipo")) {
+                    case 1 -> sesiones.add(new Retrato(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
+                            cliente, rs.getInt("cantidad_personas"),
+                            TipoFondo.valueOf(rs.getString("tipo_fondo"))));
+
+                    case 2 -> sesiones.add(new Boda(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
+                            cliente, rs.getInt("cantidad_invitados"), rs.getInt("cantidad_fotografos")));
+
+                    case 3 -> sesiones.add(new Corporativo(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
+                            cliente, rs.getInt("cantidad_asistentes"),
+                            TipoCobertura.valueOf(rs.getString("tipo_cobertura"))));
+
+                    default -> { }
                 }
             }
 
@@ -70,7 +77,7 @@ public class SessionDao implements InterfaceDao {
     }
 
     @Override
-    public void eliminar(Sesion sesion) {
+    public void actualizar(Sesion sesion) {
 
     }
 

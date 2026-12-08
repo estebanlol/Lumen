@@ -10,7 +10,7 @@ public interface InterfaceDao {
 
  public void agregar(Sesion sesion);
 
- public void eliminar(Sesion sesion);
+ public void actualizar(Sesion sesion);
 
  public void eliminar(int id);
 
