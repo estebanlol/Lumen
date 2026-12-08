@@ -125,7 +125,7 @@
 
     <!-- ============================ ACCIONES ============================ -->
     <HBox spacing="10.0" alignment="CENTER_LEFT">
-        <Button fx:id="btnGuardar" text="Guardar" onAction="#onGuardar" styleClass="button, button-primario"/>
+        <Button fx:id="btnAgregar" text="Agregar" onAction="#onAgregar" styleClass="button, button-primario"/>
         <Button fx:id="btnCancelar" text="Cancelar" onAction="#onCancelar" styleClass="button"/>
     </HBox>
 </VBox>

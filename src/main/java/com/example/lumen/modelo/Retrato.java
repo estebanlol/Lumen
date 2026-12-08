@@ -12,7 +12,7 @@ public class Retrato extends Sesion implements Retoque {
     private TipoFondo tipoFondo;
 
     // Constructor
-    public Retrato(int id, String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantPersonas, TipoFondo tipoFondo) {
+    public Retrato(int id,String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantPersonas, TipoFondo tipoFondo) {
         super(id, codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
         setCantPersonas(cantPersonas);
         this.tipoFondo = tipoFondo;
