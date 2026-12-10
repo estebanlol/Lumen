@@ -101,4 +101,7 @@ public abstract class Sesion {
 
     // Metodo Calcular Valor
     public abstract double calcularValor();
+
+    // Metodo para saber el id del tipo de sesion
+    public abstract int getIdTipo();
 }

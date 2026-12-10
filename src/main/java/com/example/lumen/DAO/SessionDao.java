@@ -7,10 +7,7 @@ import com.example.lumen.enums.TipoFondo;
 import com.example.lumen.interfaces.InterfaceDao;
 import com.example.lumen.modelo.*;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +52,8 @@ public class SessionDao implements InterfaceDao {
                             TipoFondo.valueOf(rs.getString("tipo_fondo"))));
 
                     case 2 -> sesiones.add(new Boda(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
-                            cliente, rs.getInt("cantidad_invitados"), rs.getInt("cantidad_fotografos")));
+                            cliente, rs.getInt("cantidad_invitados"),
+                            rs.getInt("cantidad_fotografos")));
 
                     case 3 -> sesiones.add(new Corporativo(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
                             cliente, rs.getInt("cantidad_asistentes"),
@@ -71,8 +69,67 @@ public class SessionDao implements InterfaceDao {
         return sesiones;
     }
 
+    // AGREGAR SESION
     @Override
     public void agregar(Sesion sesion) {
+
+        var sql = "INSERT INTO sesion (codigo, id_tipo, descripcion, lugar, fecha, duracion_horas, estado, " +
+                "cantidad_personas, tipo_fondo, " +
+                "cantidad_invitados, cantidad_fotografos, " +
+                "cantidad_asistentes, tipo_cobertura, id_cliente) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try( Connection con = ConexionDB.getDataSource().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, sesion.getCodigo());
+            ps.setInt(2, sesion.getIdTipo());
+            ps.setString(3, sesion.getDescripcion());
+            ps.setString(4, sesion.getLugar());
+            ps.setDate(5, java.sql.Date.valueOf(sesion.getFecha()));
+            ps.setInt(6, sesion.getDuracionHoras());
+            ps.setString(7, sesion.getEstado().name());
+
+            // todos los campos propios parten vacíos
+            for (int i = 8; i <= 13; i++) {
+                ps.setNull(i, Types.NULL);
+            }
+
+
+
+            switch (sesion.getIdTipo()) {
+
+                case 1 -> {
+                    Retrato r = (Retrato) sesion;
+                    ps.setInt(8, r.getCantPersonas());
+                    ps.setString(9, r.getTipoFondo().name());
+                }
+
+                case 2 -> {
+                    Boda b = (Boda) sesion;
+                    ps.setInt(10, b.getCantInvitados());
+                    ps.setInt(11, b.getCantFotografos());
+                }
+
+                case 3 -> {
+                    Corporativo c = (Corporativo) sesion;
+                    ps.setInt(12, c.getCantAsistentes());
+                    ps.setString(13, c.getTipoCobertura().name());
+                }
+
+                default -> throw new IllegalStateException("Tipo de sesión desconocido: " + sesion.getIdTipo());
+            }
+
+            // Id cliente
+            ps.setInt(14, sesion.getCliente().getId());
+
+            ps.executeUpdate();
+
+
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
 
     }
 

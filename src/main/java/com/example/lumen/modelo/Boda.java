@@ -49,5 +49,13 @@ public class Boda extends Sesion implements Retoque {
             throw new IllegalArgumentException("Los fotografos deben estar entre 1 y 3");
         }
         this.cantFotografos = cantFotografos;
+
+
+    }
+
+    // Metodo tipo
+    @Override
+    public int getIdTipo() {
+        return 2;
     }
 }
