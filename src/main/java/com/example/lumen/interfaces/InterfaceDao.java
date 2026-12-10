@@ -14,4 +14,6 @@ public interface InterfaceDao {
 
  public void eliminar(int id);
 
+ int siguienteNumero(String prefijo);
+
 }
