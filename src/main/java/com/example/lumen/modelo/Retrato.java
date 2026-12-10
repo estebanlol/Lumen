@@ -59,4 +59,11 @@ public class Retrato extends Sesion implements Retoque {
         this.tipoFondo = tipoFondo;
     }
 
+    // Metodo tipo
+    @Override
+    public int getIdTipo() {
+        return 1;
+    }
+
+
 }

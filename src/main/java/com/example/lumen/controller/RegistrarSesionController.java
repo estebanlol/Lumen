@@ -1,10 +1,12 @@
 package com.example.lumen.controller;
 
+import com.example.lumen.DAO.ClienteDao;
 import com.example.lumen.DAO.SessionDao;
 import com.example.lumen.enums.EstadoSesion;
 import com.example.lumen.enums.TipoCobertura;
 import com.example.lumen.enums.TipoFondo;
 import com.example.lumen.enums.TipoSesion;
+import com.example.lumen.interfaces.InterfaceDAOcliente;
 import com.example.lumen.interfaces.InterfaceDao;
 import com.example.lumen.interfaces.Retoque;
 import com.example.lumen.modelo.Boda;
@@ -65,6 +67,7 @@ public class RegistrarSesionController {
 
     // Mismo DAO que usa la ventana 1 (hoy es un stub; ver pendientes)
     private final InterfaceDao interfaceDao = new SessionDao();
+    private final InterfaceDAOcliente clienteDao = new ClienteDao();
 
     // ---------------------------- Cliente ----------------------------
     // TODO: cambiar a ComboBox<Cliente> y poblarlo desde ClienteDao
@@ -102,6 +105,7 @@ public class RegistrarSesionController {
         configurarCliente();
         configurarCombos();
         configurarTipo();
+        comboCliente.getItems().setAll(clienteDao.mostrarTodo());
         mostrarInfo("Los campos propios se habilitan según el tipo de sesión elegido.");
     }
 
@@ -270,6 +274,9 @@ public class RegistrarSesionController {
                 String codigo = tomarCodigo(tipo);
                 // id = 0: la BD lo asignará con autoincremento al persistir
                 sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, cliente);
+                if (chkNuevoCliente.isSelected()) {   // <- esto es lo nuevo
+                    clienteDao.crearCliente(cliente);
+                }
                 interfaceDao.agregar(sesion);   // TODO: SessionDao aún no persiste
                 StringBuilder mensaje = new StringBuilder("Sesión " + describir(sesion)
                         + " registrada · " + formatearCosto(sesion.calcularValor()));

@@ -45,5 +45,11 @@ public class Corporativo extends Sesion {
     public void setTipoCobertura(TipoCobertura tipoCobertura) {
         this.tipoCobertura = tipoCobertura;
     }
+
+    // Metodo tipo
+    @Override
+    public int getIdTipo() {
+        return 3;
+    }
 }
 
