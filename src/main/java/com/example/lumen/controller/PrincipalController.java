@@ -1,6 +1,6 @@
 package com.example.lumen.controller;
 
-import com.example.lumen.DAO.SessionDao;
+import com.example.lumen.dao.SessionDao;
 import com.example.lumen.interfaces.InterfaceDao;
 import com.example.lumen.modelo.Boda;
 import com.example.lumen.modelo.Corporativo;

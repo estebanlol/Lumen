@@ -27,6 +27,10 @@ public abstract class Sesion {
         this.cliente = cliente;
     }
 
+    protected Sesion(String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente) {
+        this(0, codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
+    }
+
     public int getId() {
         return id;
     }

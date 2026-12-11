@@ -1,12 +1,12 @@
 package com.example.lumen.controller;
 
-import com.example.lumen.DAO.ClienteDao;
-import com.example.lumen.DAO.SessionDao;
+import com.example.lumen.dao.ClienteDao;
+import com.example.lumen.dao.SessionDao;
 import com.example.lumen.enums.EstadoSesion;
 import com.example.lumen.enums.TipoCobertura;
 import com.example.lumen.enums.TipoFondo;
 import com.example.lumen.enums.TipoSesion;
-import com.example.lumen.interfaces.InterfaceDAOcliente;
+import com.example.lumen.interfaces.InterfaceClienteDao;
 import com.example.lumen.interfaces.InterfaceDao;
 import com.example.lumen.interfaces.Retoque;
 import com.example.lumen.modelo.Boda;
@@ -42,7 +42,7 @@ public class RegistrarSesionController {
     private String mensajeExito;
 
     private final InterfaceDao interfaceDao = new SessionDao();
-    private final InterfaceDAOcliente clienteDao = new ClienteDao();
+    private final InterfaceClienteDao clienteDao = new ClienteDao();
 
     @FXML private ComboBox<Object> comboCliente;
     @FXML private CheckBox chkNuevoCliente;
@@ -246,7 +246,7 @@ public class RegistrarSesionController {
                         + formatearCosto(sesion.calcularValor());
             } else {
                 String codigo = proximoCodigo(tipo);
-                sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, estado, cliente);
+                sesion = crear(tipo, codigo, descripcion, lugar, fecha, duracion, estado, cliente);
                 if (chkNuevoCliente.isSelected()) {
                     clienteDao.crearCliente(cliente);
                 }
@@ -308,17 +308,17 @@ public class RegistrarSesionController {
         return mensajeExito;
     }
 
-    private Sesion crear(int id, TipoSesion tipo, String codigo, String descripcion, String lugar,
+    private Sesion crear(TipoSesion tipo, String codigo, String descripcion, String lugar,
                          LocalDate fecha, int duracion, EstadoSesion estado, Cliente cliente) {
         return switch (tipo) {
-            case RETRATO -> new Retrato(id, codigo, descripcion, lugar, fecha, duracion,
+            case RETRATO -> new Retrato(codigo, descripcion, lugar, fecha, duracion,
                     estado, cliente,
                     entero(txtPersonas, "Personas", 1, 10), exigirFondo());
-            case BODA -> new Boda(id,codigo, descripcion, lugar, fecha, duracion,
+            case BODA -> new Boda(codigo, descripcion, lugar, fecha, duracion,
                     estado, cliente,
                     entero(txtInvitados, "Invitados", 10, 500),
                     entero(txtFotografos, "Fotógrafos", 1, 3));
-            case EVENTO_CORPORATIVO -> new Corporativo(id, codigo, descripcion, lugar, fecha, duracion,
+            case EVENTO_CORPORATIVO -> new Corporativo(codigo, descripcion, lugar, fecha, duracion,
                     estado, cliente,
                     entero(txtAsistentes, "Asistentes", 10, 1000), exigirCobertura());
         };

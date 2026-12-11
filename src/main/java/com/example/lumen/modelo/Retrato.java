@@ -11,8 +11,14 @@ public class Retrato extends Sesion implements Retoque {
     private int cantPersonas;
     private TipoFondo tipoFondo;
 
-    public Retrato(int id,String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantPersonas, TipoFondo tipoFondo) {
+    public Retrato(int id, String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantPersonas, TipoFondo tipoFondo) {
         super(id, codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
+        setCantPersonas(cantPersonas);
+        this.tipoFondo = tipoFondo;
+    }
+
+    public Retrato(String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantPersonas, TipoFondo tipoFondo) {
+        super(codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
         setCantPersonas(cantPersonas);
         this.tipoFondo = tipoFondo;
     }

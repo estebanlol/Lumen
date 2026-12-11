@@ -1,4 +1,4 @@
-package com.example.lumen.DAO;
+package com.example.lumen.dao;
 
 import com.example.lumen.conexion.ConexionDB;
 import com.example.lumen.enums.EstadoSesion;

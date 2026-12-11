@@ -1,7 +1,7 @@
 package com.example.lumen.controller;
 
-import com.example.lumen.DAO.ClienteDao;
-import com.example.lumen.interfaces.InterfaceDAOcliente;
+import com.example.lumen.dao.ClienteDao;
+import com.example.lumen.interfaces.InterfaceClienteDao;
 import com.example.lumen.modelo.Cliente;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -21,7 +21,7 @@ import java.util.Optional;
 
 public class ClientesController {
 
-    private final InterfaceDAOcliente clienteDao = new ClienteDao();
+    private final InterfaceClienteDao clienteDao = new ClienteDao();
 
     private final ObservableList<Cliente> datos = FXCollections.observableArrayList();
     private final FilteredList<Cliente> filtradas = new FilteredList<>(datos, p -> true);

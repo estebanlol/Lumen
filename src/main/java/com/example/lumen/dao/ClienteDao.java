@@ -1,7 +1,7 @@
-package com.example.lumen.DAO;
+package com.example.lumen.dao;
 
 import com.example.lumen.conexion.ConexionDB;
-import com.example.lumen.interfaces.InterfaceDAOcliente;
+import com.example.lumen.interfaces.InterfaceClienteDao;
 import com.example.lumen.modelo.Cliente;
 
 import java.sql.Connection;
@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClienteDao implements InterfaceDAOcliente {
+public class ClienteDao implements InterfaceClienteDao {
 
     @Override
     public void crearCliente(Cliente cliente) {
