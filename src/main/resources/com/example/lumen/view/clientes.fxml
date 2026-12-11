@@ -11,7 +11,6 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Ventana 3: gestión de clientes (editar o eliminar uno) -->
 <VBox spacing="12.0" stylesheets="@styles.css" styleClass="root"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.example.lumen.controller.ClientesController">
@@ -21,7 +20,6 @@
 
     <Label text="Gestión de clientes" styleClass="titulo"/>
 
-    <!-- Búsqueda en tiempo real por RUT, nombre o correo -->
     <HBox spacing="12.0" alignment="CENTER_LEFT">
         <TextField fx:id="campoBusqueda" styleClass="campo" promptText="Buscar por RUT, nombre o correo"
                    HBox.hgrow="ALWAYS"/>
@@ -43,7 +41,6 @@
         </placeholder>
     </TableView>
 
-    <!-- ============================ DATOS DEL CLIENTE ============================ -->
     <Label text="Datos del cliente" styleClass="seccion"/>
     <Label text="Seleccione un cliente de la tabla para editarlo, o pulse Agregar cliente para registrar uno nuevo."
            styleClass="ayuda"/>
@@ -70,7 +67,6 @@
                    disable="true"/>
     </GridPane>
 
-    <!-- Mensajes de éxito / error / información -->
     <Label fx:id="lblMensaje" text="" wrapText="true" minHeight="36.0" styleClass="ayuda"/>
 
     <HBox spacing="10.0" alignment="CENTER_LEFT">

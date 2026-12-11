@@ -1,9 +1,5 @@
 package com.example.lumen.enums;
 
-/**
- * Los 3 tipos de sesión del caso, con su id en la tabla tipo_sesion
- * y el prefijo del código único (RET-, BOD-, COR-).
- */
 public enum TipoSesion {
 
     RETRATO(1, "Retrato", "RET"),

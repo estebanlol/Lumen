@@ -33,30 +33,17 @@ import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Optional;
 
-/**
- * Ventana 2: Registrar sesión (cliente + sesión + datos propios del tipo).
- * Esta clase ya implementa el comportamiento de la interfaz:
- *  - los datos del cliente solo se habilitan con "Registrar nuevo cliente";
- *  - los campos propios cambian según el tipo de sesión elegido;
- *  - valida todo antes de guardar y avisa en lblMensaje (éxito / info / error);
- *  - sirve también para editar una sesión existente (cargarSesion).
- */
 public class RegistrarSesionController {
 
     private static final Locale LOCALE_CL = Locale.of("es", "CL");
 
-    // Sesión que se está editando; null = modo registro
     private Sesion sesionEditando;
 
-    // Mensaje de éxito para la ventana principal (se muestra al cerrar esta)
     private String mensajeExito;
 
-    // Mismo DAO que usa la ventana 1
     private final InterfaceDao interfaceDao = new SessionDao();
     private final InterfaceDAOcliente clienteDao = new ClienteDao();
 
-    // ---------------------------- Cliente ----------------------------
-    // Combo de clientes existentes (se puebla desde ClienteDao en initialize())
     @FXML private ComboBox<Object> comboCliente;
     @FXML private CheckBox chkNuevoCliente;
     @FXML private TextField txtRut;
@@ -65,7 +52,6 @@ public class RegistrarSesionController {
     @FXML private TextField txtTelefono;
     @FXML private Label ayudaCliente;
 
-    // ---------------------------- Sesión ------------------------------
     @FXML private ComboBox<TipoSesion> comboTipo;
     @FXML private TextField txtCodigo;
     @FXML private TextField txtDescripcion;
@@ -74,7 +60,6 @@ public class RegistrarSesionController {
     @FXML private TextField txtDuracion;
     @FXML private ComboBox<EstadoSesion> comboEstado;
 
-    // --------------------- Datos propios del tipo --------------------
     @FXML private TextField txtPersonas;
     @FXML private ComboBox<TipoFondo> comboFondo;
     @FXML private TextField txtInvitados;
@@ -82,7 +67,6 @@ public class RegistrarSesionController {
     @FXML private TextField txtAsistentes;
     @FXML private ComboBox<TipoCobertura> comboCobertura;
 
-    // ---------------------------- Acciones ---------------------------
     @FXML private Button btnAgregar;
     @FXML private Button btnCancelar;
     @FXML private Label lblMensaje;
@@ -96,12 +80,10 @@ public class RegistrarSesionController {
             comboCliente.getItems().setAll(clienteDao.mostrarTodo());
             mostrarInfo("Los campos propios se habilitan según el tipo de sesión elegido.");
         } catch (Exception e) {
-            // Sin BD la ventana igual abre; el error se ve en lblMensaje
             mostrarError("No se pudieron cargar los clientes: " + e.getMessage());
         }
     }
 
-    /** Marcar "Registrar nuevo cliente" habilita RUT, nombre, correo y teléfono. */
     private void configurarCliente() {
         chkNuevoCliente.selectedProperty().addListener((obs, antes, ahora) -> {
             boolean nuevo = ahora;
@@ -116,9 +98,7 @@ public class RegistrarSesionController {
         });
     }
 
-    /** Combos con los enums: muestran la etiqueta bonita, guardan el enum. */
     private void configurarCombos() {
-        // El combo de cliente muestra el nombre completo del objeto Cliente
         comboCliente.setConverter(new StringConverter<>() {
             @Override
             public String toString(Object objeto) {
@@ -157,11 +137,9 @@ public class RegistrarSesionController {
             @Override public String toString(EstadoSesion e) { return e == null ? "" : e.getEtiqueta(); }
             @Override public EstadoSesion fromString(String s) { return EstadoSesion.desdeTexto(s); }
         });
-        // Toda sesión nueva nace agendada (al editar se habilita el combo)
         comboEstado.setValue(EstadoSesion.AGENDADA);
     }
 
-    /** Solo se habilitan los campos del tipo elegido (como en la captura). */
     private void configurarTipo() {
         comboTipo.valueProperty().addListener((obs, antes, ahora) -> aplicarTipo(ahora));
         aplicarTipo(TipoSesion.RETRATO);
@@ -184,23 +162,15 @@ public class RegistrarSesionController {
         txtAsistentes.setDisable(!esEvento);
         comboCobertura.setDisable(!esEvento);
 
-        // Vista previa del código que se asignará al guardar
         if (sesionEditando == null) {
             try {
                 txtCodigo.setText(proximoCodigo(tipo));
             } catch (RuntimeException e) {
-                txtCodigo.clear();   // sin BD no hay código; se vuelve a pedir al guardar
+                txtCodigo.clear();
             }
         }
     }
 
-    // ------------------------- Guardar / cancelar -------------------------
-
-    /**
-     * Botón "Agregar": abre la ventana de confirmación "¿Está seguro?"
-     * con los botones Sí / No, y solo si responde Sí se agrega (o se
-     * guardan los cambios, si se está editando una sesión existente).
-     */
     @FXML
     private void onAgregar() {
         boolean editando = sesionEditando != null;
@@ -214,12 +184,10 @@ public class RegistrarSesionController {
                 ? "Se actualizarán los datos de la sesión existente."
                 : "Se agregarán los datos del cliente y de la sesión.");
 
-        // Botones personalizados: Sí / No
         ButtonType si = new ButtonType("Sí", ButtonBar.ButtonData.YES);
         ButtonType no = new ButtonType("No", ButtonBar.ButtonData.NO);
         confirmacion.getButtonTypes().setAll(si, no);
 
-        // Mismo diseño que el resto de la aplicación (tema oscuro)
         estilizarDialogo(confirmacion);
         confirmacion.getDialogPane().lookupButton(si).getStyleClass().add("button-primario");
 
@@ -228,10 +196,9 @@ public class RegistrarSesionController {
             mostrarInfo("Operación cancelada.");
             return;
         }
-        onGuardar();   // recién aquí se agrega / se guardan los cambios
+        onGuardar();
     }
 
-    /** Aplica el styles.css de la app al diálogo para que luzca igual. */
     private void estilizarDialogo(Dialog<?> dialogo) {
         URL css = getClass().getResource("/com/example/lumen/view/styles.css");
         if (css != null) {
@@ -251,7 +218,6 @@ public class RegistrarSesionController {
                         "No se puede cambiar el tipo de una sesión ya registrada.");
             }
 
-            // Datos comunes de la sesión
             String descripcion = requerido(txtDescripcion, "La descripción");
             String lugar = requerido(txtLugar, "El lugar");
             LocalDate fecha = dateFecha.getValue();
@@ -264,7 +230,6 @@ public class RegistrarSesionController {
 
             Sesion sesion;
             if (sesionEditando != null) {
-                // Modo edición: actualiza la misma instancia
                 sesion = sesionEditando;
                 sesion.setDescripcion(descripcion);
                 sesion.setLugar(lugar);
@@ -280,9 +245,7 @@ public class RegistrarSesionController {
                 mensajeExito = "Sesión " + describir(sesion) + " actualizada · "
                         + formatearCosto(sesion.calcularValor());
             } else {
-                // Modo registro: construye la subclase según el tipo
                 String codigo = proximoCodigo(tipo);
-                // id = 0: la BD lo asignará con autoincremento al persistir
                 sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, estado, cliente);
                 if (chkNuevoCliente.isSelected()) {
                     clienteDao.crearCliente(cliente);
@@ -297,7 +260,7 @@ public class RegistrarSesionController {
                 limpiarSesion();
             }
 
-            onCancelar(); // cierra la ventana, sirve para agregar y editar
+            onCancelar();
         } catch (IllegalArgumentException e) {
             mostrarError(e.getMessage());
         } catch (Exception e) {
@@ -311,25 +274,19 @@ public class RegistrarSesionController {
         ventana.close();
     }
 
-    // --------------------------- Modo edición ---------------------------
-
-    /**
-     * Llena el formulario con una sesión existente.
-     * Lo llama PrincipalController después de cargar el FXML.
-     */
     public void cargarSesion(Sesion sesion) {
         this.sesionEditando = sesion;
 
         chkNuevoCliente.setSelected(false);
         comboCliente.setValue(sesion.getCliente());
-        comboTipo.setValue(tipoDe(sesion));     // dispara aplicarTipo()
+        comboTipo.setValue(tipoDe(sesion));
         txtCodigo.setText(sesion.getCodigo());
         txtDescripcion.setText(sesion.getDescripcion());
         txtLugar.setText(sesion.getLugar());
         dateFecha.setValue(sesion.getFecha());
         txtDuracion.setText(String.valueOf(sesion.getDuracionHoras()));
         comboEstado.setValue(sesion.getEstado());
-        comboEstado.setDisable(false);   // al editar sí se puede cambiar el estado
+        comboEstado.setDisable(false);
 
         if (sesion instanceof Retrato retrato) {
             txtPersonas.setText(String.valueOf(retrato.getCantPersonas()));
@@ -342,20 +299,15 @@ public class RegistrarSesionController {
             comboCobertura.setValue(corporativo.getTipoCobertura());
         }
 
-        // El tipo y el código no se pueden tocar una vez registrada (C5)
         comboTipo.setDisable(true);
         btnAgregar.setText("Guardar cambios");
         mostrarInfo("Editando " + describir(sesion) + ".");
     }
 
-    /** Mensaje de éxito para que la ventana principal lo muestre al cerrar. */
     public String getMensajeExito() {
         return mensajeExito;
     }
 
-    // --------------------------- Utilidades ---------------------------
-
-    /** Crea la subclase que corresponde según el tipo. */
     private Sesion crear(int id, TipoSesion tipo, String codigo, String descripcion, String lugar,
                          LocalDate fecha, int duracion, EstadoSesion estado, Cliente cliente) {
         return switch (tipo) {
@@ -372,7 +324,6 @@ public class RegistrarSesionController {
         };
     }
 
-    /** Actualiza los campos propios de la sesión que ya existe. */
     private void actualizarPropios(TipoSesion tipo, Sesion sesion) {
         switch (tipo) {
             case RETRATO -> {
@@ -393,7 +344,6 @@ public class RegistrarSesionController {
         }
     }
 
-    /** Cliente nuevo (si está marcado) o el elegido en el combo. */
     private Cliente obtenerCliente() {
         if (chkNuevoCliente.isSelected()) {
             String rut = requerido(txtRut, "El RUT");
@@ -418,7 +368,6 @@ public class RegistrarSesionController {
                 "Seleccione un cliente o marque Registrar nuevo cliente.");
     }
 
-    /** Borra los datos de la sesión (conserva tipo y cliente) para el siguiente registro. */
     private void limpiarSesion() {
         txtCodigo.setText(proximoCodigo(comboTipo.getValue()));
         txtDescripcion.clear();
@@ -432,8 +381,6 @@ public class RegistrarSesionController {
         comboFondo.setValue(null);
         comboCobertura.setValue(null);
     }
-
-    // --------------------------- Validaciones ---------------------------
 
     private String requerido(TextField campo, String etiqueta) {
         String texto = campo.getText() == null ? "" : campo.getText().trim();
@@ -480,17 +427,11 @@ public class RegistrarSesionController {
         return comboEstado.getValue();
     }
 
-    // --------------------------- Códigos (C5) ---------------------------
-
-    /** Vista previa del próximo código sin consumirlo: RET-0001. */
     private String proximoCodigo(TipoSesion tipo) {
         return String.format("%s-%04d", tipo.getPrefijo(),
                 interfaceDao.siguienteNumero(tipo.getPrefijo()));
     }
 
-    // --------------------------- Mensajes ---------------------------
-
-    /** RET-0123 (Retrato) */
     private String describir(Sesion sesion) {
         return sesion.getCodigo() + " (" + tipoDe(sesion).getEtiqueta() + ")";
     }

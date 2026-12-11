@@ -8,8 +8,6 @@ public class Cliente {
     private String correo;
     private String numero;
 
-
-
     public Cliente(int id, String rut, String nombreCompleto, String correo, String numero){
         this.id = id;
         setNombreCompleto(nombreCompleto);

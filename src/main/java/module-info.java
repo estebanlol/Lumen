@@ -8,7 +8,6 @@ module com.example.lumen {
     requires mysql.connector.j;
     requires java.desktop;
 
-
     opens com.example.lumen to javafx.fxml;
     opens com.example.lumen.controller to javafx.fxml;
     exports com.example.lumen;

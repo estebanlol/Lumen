@@ -16,7 +16,6 @@ public class Corporativo extends Sesion {
         this.tipoCobertura = tipoCobertura;
     }
 
-    // Override
     @Override
     public double calcularValor() {
         double valor = 90000 + 30000 * getDuracionHoras();
@@ -26,7 +25,6 @@ public class Corporativo extends Sesion {
         return valor;
     }
 
-    // Getter And Setter
     public int getCantAsistentes() {
         return cantAsistentes;
     }
@@ -46,10 +44,8 @@ public class Corporativo extends Sesion {
         this.tipoCobertura = tipoCobertura;
     }
 
-    // Metodo tipo
     @Override
     public int getIdTipo() {
         return 3;
     }
 }
-

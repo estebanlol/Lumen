@@ -19,25 +19,15 @@ import javafx.stage.Stage;
 
 import java.util.Optional;
 
-/**
- * Ventana 3: gestión de clientes.
- * Se abre desde el botón "Gestión de clientes" de la ventana 1;
- * permite buscar, agregar un cliente nuevo, elegir un cliente de la
- * tabla para editar su nombre, correo y teléfono (el RUT no se edita
- * una vez creado) o eliminarlo.
- */
 public class ClientesController {
 
     private final InterfaceDAOcliente clienteDao = new ClienteDao();
 
-    // La tabla muestra esta lista filtrada, no la original
     private final ObservableList<Cliente> datos = FXCollections.observableArrayList();
     private final FilteredList<Cliente> filtradas = new FilteredList<>(datos, p -> true);
 
-    // Cliente de la fila seleccionada; null = nada seleccionado
     private Cliente clienteEditando;
 
-    // true = formulario preparado para registrar un cliente nuevo
     private boolean modoNuevo = false;
 
     @FXML private Label lblMensaje;
@@ -58,7 +48,6 @@ public class ClientesController {
 
     @FXML
     private void initialize() {
-        // Fábricas de valor: cada columna lee lo que le corresponde del cliente
         colRut.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getRut()));
         colNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreCompleto()));
         colCorreo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCorreo()));
@@ -66,11 +55,9 @@ public class ClientesController {
 
         tablaClientes.setItems(filtradas);
 
-        // Búsqueda en tiempo real por RUT, nombre o correo
         campoBusqueda.textProperty().addListener((obs, antes, ahora) ->
                 filtradas.setPredicate(c -> coincide(c, ahora)));
 
-        // Al elegir una fila se cargan sus datos en los campos
         tablaClientes.getSelectionModel().selectedItemProperty().addListener(
                 (obs, antes, ahora) -> cargarCliente(ahora));
 
@@ -78,7 +65,6 @@ public class ClientesController {
         mostrarInfo("Seleccione un cliente de la tabla para editarlo o eliminarlo.");
     }
 
-    /** Carga la lista desde el DAO y la deja lista para filtrar. */
     private void mostrarTodo() {
         try {
             datos.setAll(clienteDao.mostrarTodo());
@@ -88,19 +74,13 @@ public class ClientesController {
         }
     }
 
-    /**
-     * Muestra en los campos al cliente seleccionado y habilita la edición
-     * de nombre, correo y teléfono. Sin selección los campos se limpian
-     * y deshabilitan (el RUT nunca se habilita: no se puede editar).
-     * Cualquier selección cancela el modo "agregar".
-     */
     private void cargarCliente(Cliente cliente) {
         clienteEditando = cliente;
         modoNuevo = false;
         btnGuardar.setText("Guardar cambios");
         boolean hay = cliente != null;
 
-        txtRut.setDisable(true);   // el RUT no se edita
+        txtRut.setDisable(true);
         txtNombre.setDisable(!hay);
         txtCorreo.setDisable(!hay);
         txtTelefono.setDisable(!hay);
@@ -119,16 +99,9 @@ public class ClientesController {
         }
     }
 
-    /**
-     * Botón "Agregar cliente": deja el formulario listo para registrar
-     * un cliente nuevo (aquí sí se escribe el RUT) y cambia el botón
-     * de guardar a "Agregar".
-     */
     @FXML
     private void onAgregar() {
-        // Primero se deselecciona (cargarCliente limpia y deshabilita)...
         tablaClientes.getSelectionModel().clearSelection();
-        // ...y recién aquí se activa el modo nuevo
         modoNuevo = true;
         txtRut.setDisable(false);
         txtNombre.setDisable(false);
@@ -140,10 +113,6 @@ public class ClientesController {
         mostrarInfo("Complete los datos del nuevo cliente y presione Agregar.");
     }
 
-    /**
-     * Botón "Guardar cambios" / "Agregar": valida los datos, pide
-     * confirmación y crea o actualiza el cliente según el modo.
-     */
     @FXML
     private void onGuardar() {
         if (!modoNuevo && clienteEditando == null) {
@@ -173,7 +142,6 @@ public class ClientesController {
         }
     }
 
-    /** Modo nuevo: valida el RUT, confirma y crea el cliente en la BD. */
     private void agregarCliente(String nombre, String correo, String telefono) {
         String rut = requerido(txtRut, "El RUT");
         if (clienteDao.existeCliente(rut)) {
@@ -191,12 +159,11 @@ public class ClientesController {
 
         Cliente nuevo = new Cliente(0, rut, nombre, correo, telefono);
         clienteDao.crearCliente(nuevo);
-        cargarCliente(null);   // limpia el formulario y vuelve al modo edición
+        cargarCliente(null);
         mostrarTodo();
         mostrarExito("Cliente " + nombre + " agregado.");
     }
 
-    /** Modo edición: confirma y actualiza el cliente seleccionado. */
     private void actualizarCliente(String nombre, String correo, String telefono) {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Guardar cambios");
@@ -207,7 +174,6 @@ public class ClientesController {
             return;
         }
 
-        // Copia con los datos nuevos: no se toca la lista hasta que la BD acepte
         Cliente actualizado = new Cliente(clienteEditando.getId(), clienteEditando.getRut(),
                 nombre, correo, telefono);
         clienteDao.actualizarCliente(actualizado);
@@ -216,7 +182,6 @@ public class ClientesController {
         mostrarExito("Cliente " + nombre + " actualizado.");
     }
 
-    /** Botón "Eliminar cliente": pide confirmación y la saca del DAO. */
     @FXML
     private void onEliminar() {
         Cliente seleccionado = tablaClientes.getSelectionModel().getSelectedItem();
@@ -243,16 +208,12 @@ public class ClientesController {
         }
     }
 
-    /** Botón "Cerrar": cierra la ventana. */
     @FXML
     private void onCerrar() {
         Stage ventana = (Stage) btnCerrar.getScene().getWindow();
         ventana.close();
     }
 
-    // ------------------------------- Utilidades -------------------------------
-
-    /** ¿El texto buscado aparece en el RUT, el nombre o el correo? */
     private boolean coincide(Cliente cliente, String texto) {
         if (texto == null || texto.isBlank()) {
             return true;
@@ -267,8 +228,6 @@ public class ClientesController {
                 || correo.contains(buscado);
     }
 
-    // ------------------------------- Validaciones -------------------------------
-
     private String requerido(TextField campo, String etiqueta) {
         String texto = campo.getText() == null ? "" : campo.getText().trim();
         if (texto.isEmpty()) {
@@ -276,8 +235,6 @@ public class ClientesController {
         }
         return texto;
     }
-
-    // ------------------------------- Mensajes -------------------------------
 
     private void mostrarExito(String mensaje) {
         mostrarMensaje(mensaje, "#eef5ec", "#a9cfa1", "#1e4620");
