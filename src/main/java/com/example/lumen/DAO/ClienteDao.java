@@ -34,7 +34,6 @@ public class ClienteDao implements InterfaceDAOcliente {
             }
 
         } catch (SQLException e) {
-            // 23xxx = violación de integridad: el RUT o el correo ya existen
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
                 throw new RuntimeException(
                         "Ya existe un cliente con ese RUT o correo.", e);
@@ -83,7 +82,6 @@ public class ClienteDao implements InterfaceDAOcliente {
     @Override
     public void actualizarCliente(Cliente cliente) {
 
-        // El RUT no se actualiza: solo nombre, correo y teléfono
         var sql = "UPDATE cliente SET nombre_completo = ?, correo = ?, telefono = ? WHERE id = ?";
 
         try (Connection con = ConexionDB.getDataSource().getConnection();
@@ -96,7 +94,6 @@ public class ClienteDao implements InterfaceDAOcliente {
             ps.executeUpdate();
 
         } catch (SQLException e) {
-            // 23xxx = violación de integridad: el correo ya es de otro cliente
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
                 throw new RuntimeException(
                         "Ya existe otro cliente con ese correo.", e);
@@ -117,7 +114,6 @@ public class ClienteDao implements InterfaceDAOcliente {
             ps.executeUpdate();
 
         } catch (SQLException e) {
-            // 23xxx = violación de integridad: el cliente aún tiene sesiones (FK)
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
                 throw new RuntimeException(
                         "El cliente tiene sesiones asociadas y no se puede eliminar.", e);

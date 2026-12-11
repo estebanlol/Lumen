@@ -12,7 +12,6 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Ventana 2: Registrar sesión (captura interfas1.png) -->
 <VBox spacing="12.0" stylesheets="@styles.css" styleClass="root"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.example.lumen.controller.RegistrarSesionController">
@@ -22,7 +21,6 @@
 
     <Label text="Registrar sesión" styleClass="titulo"/>
 
-    <!-- ============================ CLIENTE ============================ -->
     <Label text="Cliente" styleClass="seccion"/>
     <Label text="Cliente registrado" styleClass="ayuda"/>
 
@@ -56,7 +54,6 @@
     <Label fx:id="ayudaCliente" text="Los datos del cliente se habilitan solo al marcar Registrar nuevo cliente."
            styleClass="ayuda"/>
 
-    <!-- ============================ SESIÓN ============================ -->
     <Label text="Sesión" styleClass="seccion"/>
 
     <GridPane hgap="10.0" vgap="8.0">
@@ -72,7 +69,6 @@
         <Label text="Descripción" GridPane.columnIndex="2" GridPane.rowIndex="0" styleClass="ayuda"/>
 
         <ComboBox fx:id="comboTipo" styleClass="combo" GridPane.rowIndex="1" promptText="Retrato"/>
-        <!-- Se genera solo y no se puede modificar -->
         <TextField fx:id="txtCodigo" GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="campo"
                    promptText="RET-0123" editable="false"/>
         <TextField fx:id="txtDescripcion" GridPane.columnIndex="2" GridPane.rowIndex="1" styleClass="campo"
@@ -81,7 +77,6 @@
         <Label text="Lugar" GridPane.rowIndex="2" styleClass="ayuda"/>
         <Label text="Fecha" GridPane.columnIndex="1" GridPane.rowIndex="2" styleClass="ayuda"/>
         <Label text="Duración en horas (1 a 12)" GridPane.columnIndex="2" GridPane.rowIndex="2" styleClass="ayuda"/>
-        <!-- Al crear queda en Agendada; al editar se habilita -->
         <Label text="Estado" GridPane.columnIndex="3" GridPane.rowIndex="2" styleClass="ayuda"/>
 
         <TextField fx:id="txtLugar" GridPane.rowIndex="3" styleClass="campo" promptText="Estudio Lumen"/>
@@ -92,7 +87,6 @@
                   promptText="Agendada" disable="true"/>
     </GridPane>
 
-    <!-- ==================== DATOS PROPIOS DEL TIPO ==================== -->
     <Label text="Datos propios del tipo" styleClass="seccion"/>
 
     <GridPane hgap="10.0" vgap="8.0">
@@ -125,10 +119,8 @@
                   promptText="Conferencia" disable="true"/>
     </GridPane>
 
-    <!-- ============================ MENSAJES ============================ -->
     <Label fx:id="lblMensaje" text="" wrapText="true" minHeight="36.0" styleClass="ayuda"/>
 
-    <!-- ============================ ACCIONES ============================ -->
     <HBox spacing="10.0" alignment="CENTER_LEFT">
         <Button fx:id="btnAgregar" text="Agregar" onAction="#onAgregar" styleClass="button, button-primario"/>
         <Button fx:id="btnCancelar" text="Cancelar" onAction="#onCancelar" styleClass="button"/>

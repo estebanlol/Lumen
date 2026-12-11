@@ -19,9 +19,9 @@ public class SessionDao implements InterfaceDao {
         List<Sesion> sesiones = new ArrayList<>();
 
         var sql = "SELECT sesion.id, codigo, id_tipo, descripcion, lugar, fecha, duracion_horas, estado, " +
-                "cantidad_personas, tipo_fondo, " +           // Retrato
-                "cantidad_invitados, cantidad_fotografos, " + // Boda
-                "cantidad_asistentes, tipo_cobertura, " +     // EventoCorporativo
+                "cantidad_personas, tipo_fondo, " +
+                "cantidad_invitados, cantidad_fotografos, " +
+                "cantidad_asistentes, tipo_cobertura, " +
                 "cliente.id AS cli_id, rut, nombre_completo, correo, telefono " +
                 "FROM sesion " +
                 "JOIN cliente ON sesion.id_cliente = cliente.id";
@@ -40,10 +40,8 @@ public class SessionDao implements InterfaceDao {
                 var duracionHoras = rs.getInt("duracion_horas");
                 EstadoSesion estado = EstadoSesion.desdeTexto(rs.getString("estado"));
 
-                // Cliente al que pertenece la sesion
                 Cliente cliente = new Cliente(rs.getInt("cli_id"), rs.getString("rut"), rs.getString("nombre_completo"),
                                               rs.getString("correo"), rs.getString("telefono"));
-
 
                 switch (rs.getInt("id_tipo")) {
                     case 1 -> sesiones.add(new Retrato(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
@@ -69,7 +67,6 @@ public class SessionDao implements InterfaceDao {
         return sesiones;
     }
 
-    // AGREGAR SESION
     @Override
     public void agregar(Sesion sesion) {
 
@@ -90,12 +87,9 @@ public class SessionDao implements InterfaceDao {
             ps.setInt(6, sesion.getDuracionHoras());
             ps.setString(7, sesion.getEstado().name());
 
-            // todos los campos propios parten vacíos
             for (int i = 8; i <= 13; i++) {
                 ps.setNull(i, Types.NULL);
             }
-
-
 
             switch (sesion.getIdTipo()) {
 
@@ -120,12 +114,10 @@ public class SessionDao implements InterfaceDao {
                 default -> throw new IllegalStateException("Tipo de sesión desconocido: " + sesion.getIdTipo());
             }
 
-            // Id cliente
             ps.setInt(14, sesion.getCliente().getId());
 
             ps.executeUpdate();
 
-            // El id lo asigna la BD con autoincremento
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
                     sesion.setId(rs.getInt(1));
@@ -217,7 +209,7 @@ public class SessionDao implements InterfaceDao {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next() && rs.getString(1) != null) {
-                    String ultimo = rs.getString(1);   // ej: RET-0003
+                    String ultimo = rs.getString(1);
                     int guion = ultimo.lastIndexOf('-');
                     String sufijo = (guion >= 0 ? ultimo.substring(guion + 1) : ultimo).trim();
                     try {
@@ -227,7 +219,7 @@ public class SessionDao implements InterfaceDao {
                     }
                 }
             }
-            return 1;   // aún no hay sesiones de este tipo
+            return 1;
 
         } catch (SQLException e) {
             throw new RuntimeException(e);

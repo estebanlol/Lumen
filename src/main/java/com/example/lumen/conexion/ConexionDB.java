@@ -31,7 +31,6 @@ public class ConexionDB {
 
     private static void loadDotenvIfPresent() {
         try {
-            // Buscar .env en working directory Y en parent directories (hasta encontrar pom.xml)
             Path envPath = findDotenvPath();
             if (envPath != null) {
                 Dotenv dotenv = Dotenv.configure()
@@ -83,7 +82,6 @@ public class ConexionDB {
         return dataSource;
     }
 
-
     private static DataSource buildDataSource() {
         String url = getEnv("DB_URL");
         String user = getEnv("DB_USER");
@@ -113,7 +111,5 @@ public class ConexionDB {
         }
         log.info("✅ Pool de conexiones inicializado y validado");
     }
-
-
 
 }

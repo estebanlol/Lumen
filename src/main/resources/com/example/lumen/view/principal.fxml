@@ -9,7 +9,6 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Ventana 1: vista principal (captura interfas2.png) -->
 <VBox spacing="12.0" stylesheets="@styles.css" styleClass="root"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.example.lumen.controller.PrincipalController">
@@ -19,7 +18,6 @@
 
     <Label text="Lumen Estudio Fotográfico: sesiones" styleClass="titulo"/>
 
-    <!-- Búsqueda en tiempo real por código o cliente -->
     <HBox spacing="12.0" alignment="CENTER_LEFT">
         <TextField fx:id="campoBusqueda" styleClass="campo" promptText="Buscar por código o cliente"
                    HBox.hgrow="ALWAYS"/>
@@ -42,7 +40,6 @@
         </placeholder>
     </TableView>
 
-    <!-- Mensajes de éxito / error / información -->
     <Label fx:id="lblMensaje" text="" wrapText="true" minHeight="36.0" styleClass="ayuda"/>
 
     <HBox spacing="10.0" alignment="CENTER_LEFT">

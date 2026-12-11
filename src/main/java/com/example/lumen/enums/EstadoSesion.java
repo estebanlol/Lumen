@@ -1,10 +1,5 @@
 package com.example.lumen.enums;
 
-/**
- * Etapas por las que pasa una sesión, en orden:
- * AGENDADA -> EN_EDICION -> ENTREGADA.
- * Se guarda en la columna sesion.estado (VARCHAR 12).
- */
 public enum EstadoSesion {
 
     AGENDADA("Agendada"),
@@ -17,15 +12,10 @@ public enum EstadoSesion {
         this.etiqueta = etiqueta;
     }
 
-    /** @return texto tal como se muestra en la tabla de la interfaz. */
     public String getEtiqueta() {
         return etiqueta;
     }
 
-    /**
-     * Convierte lo que viene de la BD (AGENDADA, EN_EDICION, ENTREGADA)
-     * al enum, sin fallar si el valor es desconocido.
-     */
     public static EstadoSesion desdeTexto(String texto) {
         if (texto == null) {
             return AGENDADA;

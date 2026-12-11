@@ -7,8 +7,8 @@ import java.time.LocalDate;
 
 public class Boda extends Sesion implements Retoque {
 
-    private int cantInvitados;      // de 10 a 500
-    private int cantFotografos;     // de 1 a 3
+    private int cantInvitados;
+    private int cantFotografos;
 
     public Boda(int id, String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantInvitados, int cantFotografos) {
         super(id, codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
@@ -25,9 +25,6 @@ public class Boda extends Sesion implements Retoque {
     public int calcularRetoque() {
         return (cantInvitados / 25) + (2 * cantFotografos);
     }
-
-
-    // Getter And Setter
 
     public int getCantInvitados() {
         return cantInvitados;
@@ -50,10 +47,8 @@ public class Boda extends Sesion implements Retoque {
         }
         this.cantFotografos = cantFotografos;
 
-
     }
 
-    // Metodo tipo
     @Override
     public int getIdTipo() {
         return 2;

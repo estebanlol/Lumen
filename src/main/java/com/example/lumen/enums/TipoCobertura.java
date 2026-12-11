@@ -1,10 +1,5 @@
 package com.example.lumen.enums;
 
-/**
- * Cobertura de un evento corporativo (columna sesion.tipo_cobertura).
- * Opciones: Conferencia, Lanzamiento, Celebración.
- * Solo lanzamiento cuesta $40.000 extra.
- */
 public enum TipoCobertura {
 
     CONFERENCIA("Conferencia", false),
@@ -23,7 +18,6 @@ public enum TipoCobertura {
         return etiqueta;
     }
 
-    /** @return true si cobra los $40.000 de recargo por lanzamiento. */
     public boolean tieneRecargo() {
         return tieneRecargo;
     }

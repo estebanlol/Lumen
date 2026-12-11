@@ -11,13 +11,11 @@ public abstract class Sesion {
     private String descripcion;
     private String lugar;
     private LocalDate fecha;
-    private int duracionHoras;  // Validar que sea entre 1 a 12
+    private int duracionHoras;
 
-    // Enum y Clase
     private EstadoSesion estado;
     private Cliente cliente;
 
-    // Contructor
     protected Sesion(int id, String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente) {
         this.id = id;
         this.codigo = codigo;
@@ -28,9 +26,6 @@ public abstract class Sesion {
         this.estado = estado;
         this.cliente = cliente;
     }
-
-
-    //Getter and setter
 
     public int getId() {
         return id;
@@ -99,9 +94,7 @@ public abstract class Sesion {
         this.cliente = cliente;
     }
 
-    // Metodo Calcular Valor
     public abstract double calcularValor();
 
-    // Metodo para saber el id del tipo de sesion
     public abstract int getIdTipo();
 }

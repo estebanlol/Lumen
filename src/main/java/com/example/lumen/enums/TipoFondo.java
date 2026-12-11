@@ -1,10 +1,5 @@
 package com.example.lumen.enums;
 
-/**
- * Tipo de fondo de un retrato (columna sesion.tipo_fondo).
- * Opciones: Estudio, Exterior, Urbano.
- * Solo exterior cuesta $10.000 extra.
- */
 public enum TipoFondo {
 
     ESTUDIO("Estudio", false),
@@ -23,7 +18,6 @@ public enum TipoFondo {
         return etiqueta;
     }
 
-    /** @return true si cobra los $10.000 de recargo por fondo exterior. */
     public boolean tieneRecargo() {
         return tieneRecargo;
     }

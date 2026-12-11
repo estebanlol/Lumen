@@ -28,17 +28,12 @@ import java.net.URL;
 import java.util.Locale;
 import java.util.Optional;
 
-/**
- * Ventana 1: vista principal con la tabla de sesiones,
- * la búsqueda en tiempo real y los botones Nuevo / Editar / Eliminar.
- */
 public class PrincipalController {
 
     private static final Locale LOCALE_CL = Locale.of("es", "CL");
 
     private InterfaceDao interfaceDao = new SessionDao();
 
-    // La tabla muestra esta lista filtrada, no la original
     private final ObservableList<Sesion> datos = FXCollections.observableArrayList();
     private final FilteredList<Sesion> filtradas = new FilteredList<>(datos, p -> true);
 
@@ -57,7 +52,6 @@ public class PrincipalController {
 
     @FXML
     private void initialize() {
-        // Fábricas de valor: cada columna lee lo que le corresponde de la sesión
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(tipoDe(c.getValue())));
         colCliente.setCellValueFactory(c -> new SimpleStringProperty(nombreCliente(c.getValue())));
@@ -66,7 +60,6 @@ public class PrincipalController {
 
         tablaSesiones.setItems(filtradas);
 
-        // Búsqueda en tiempo real por código, tipo o cliente
         campoBusqueda.textProperty().addListener((obs, antes, ahora) ->
                 filtradas.setPredicate(s -> coincide(s, ahora)));
 
@@ -74,7 +67,6 @@ public class PrincipalController {
         mostrarInfo("Presione + Nuevo para registrar una sesión.");
     }
 
-    /** Carga la lista desde el DAO y la deja lista para filtrar. */
     @FXML
     private void mostrarTodo() {
         if (!hayDao()) {
@@ -97,13 +89,11 @@ public class PrincipalController {
         return true;
     }
 
-    /** Botón "+ Nuevo": abre la ventana Registrar sesión vacía. */
     @FXML
     private void onNuevo() {
         abrirFormulario(null);
     }
 
-    /** Botón "Editar": abre la ventana con la sesión seleccionada cargada. */
     @FXML
     private void onEditar() {
         Sesion seleccionada = tablaSesiones.getSelectionModel().getSelectedItem();
@@ -114,7 +104,6 @@ public class PrincipalController {
         abrirFormulario(seleccionada);
     }
 
-    /** Botón "Eliminar": pide confirmación y la saca del DAO. */
     @FXML
     private void onEliminar() {
         Sesion seleccionada = tablaSesiones.getSelectionModel().getSelectedItem();
@@ -139,19 +128,11 @@ public class PrincipalController {
         }
     }
 
-    /**
-     * Botón "Gestión de clientes": abre la ventana con la lista de clientes
-     * para editarlos o eliminarlos.
-     */
     @FXML
     private void onGestionClientes() {
         abrirGestionClientes();
     }
 
-    /**
-     * Abre la ventana 3 (gestión de clientes).
-     * Se refresca la tabla al cerrarla.
-     */
     private void abrirGestionClientes() {
         URL url = getClass().getResource("/com/example/lumen/view/clientes.fxml");
         if (url == null) {
@@ -163,17 +144,13 @@ public class PrincipalController {
             Stage ventana = new Stage();
             ventana.setTitle("Gestión de clientes");
             ventana.setScene(new Scene(raiz, 720, 560));
-            ventana.setOnHidden(e -> mostrarTodo());  // refresca al volver
+            ventana.setOnHidden(e -> mostrarTodo());
             ventana.show();
         } catch (IOException e) {
             throw new RuntimeException("No se pudo abrir la ventana de gestión de clientes", e);
         }
     }
 
-    /**
-     * Abre la ventana 2. Si se pasa una sesión es modo edición
-     * (se recarga la tabla al cerrar la ventana).
-     */
     private void abrirFormulario(Sesion sesion) {
         URL url = getClass().getResource("/com/example/lumen/view/registrar_sesion.fxml");
         if (url == null) {
@@ -197,16 +174,13 @@ public class PrincipalController {
                 if (exito != null) {
                     mostrarExito(exito);
                 }
-            });  // refresca la tabla y muestra el resultado al volver
+            });
             ventana.show();
         } catch (IOException e) {
             throw new RuntimeException("No se pudo abrir la ventana Registrar sesión", e);
         }
     }
 
-    // ------------------------------- Utilidades -------------------------------
-
-    /** RET-0123 (Retrato) */
     private String describir(Sesion sesion) {
         return sesion.getCodigo() + " (" + tipoDe(sesion) + ")";
     }
@@ -247,8 +221,6 @@ public class PrincipalController {
     private String formatearCosto(double costo) {
         return String.format(LOCALE_CL, "$%,.0f", costo);
     }
-
-    // ------------------------------- Mensajes -------------------------------
 
     private void mostrarExito(String mensaje) {
         mostrarMensaje(mensaje, "#eef5ec", "#a9cfa1", "#1e4620");

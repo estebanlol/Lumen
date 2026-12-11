@@ -8,18 +8,15 @@ import java.time.LocalDate;
 
 public class Retrato extends Sesion implements Retoque {
 
-    private int cantPersonas;   // Validar de 1 a 10
+    private int cantPersonas;
     private TipoFondo tipoFondo;
 
-    // Constructor
     public Retrato(int id,String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantPersonas, TipoFondo tipoFondo) {
         super(id, codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
         setCantPersonas(cantPersonas);
         this.tipoFondo = tipoFondo;
     }
 
-
-    // Calcular valor
     @Override
     public double calcularValor(){
         double valor = 40000;
@@ -38,12 +35,10 @@ public class Retrato extends Sesion implements Retoque {
         return cantPersonas;
     }
 
-    // Getter And Setter
     public int getCantPersonas() {
         return cantPersonas;
     }
 
-    // Validacion de entre 1 a 10 personas
     public void setCantPersonas(int cantPersonas) {
         if (cantPersonas < 1 || cantPersonas > 10) {
             throw new IllegalArgumentException("La cantidad de personas debe estar entre 1 y 10");
@@ -59,11 +54,9 @@ public class Retrato extends Sesion implements Retoque {
         this.tipoFondo = tipoFondo;
     }
 
-    // Metodo tipo
     @Override
     public int getIdTipo() {
         return 1;
     }
-
 
 }

@@ -4,4 +4,3 @@ public interface Retoque {
 
     int calcularRetoque();
 }
-
