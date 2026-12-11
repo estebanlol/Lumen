@@ -16,6 +16,12 @@ public class Corporativo extends Sesion {
         this.tipoCobertura = tipoCobertura;
     }
 
+    public Corporativo(String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantAsistentes, TipoCobertura tipoCobertura) {
+        super(codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
+        setCantAsistentes(cantAsistentes);
+        this.tipoCobertura = tipoCobertura;
+    }
+
     @Override
     public double calcularValor() {
         double valor = 90000 + 30000 * getDuracionHoras();

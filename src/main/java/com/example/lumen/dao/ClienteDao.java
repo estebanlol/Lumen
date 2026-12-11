@@ -1,7 +1,7 @@
-package com.example.lumen.DAO;
+package com.example.lumen.dao;
 
 import com.example.lumen.conexion.ConexionDB;
-import com.example.lumen.interfaces.InterfaceDAOcliente;
+import com.example.lumen.interfaces.InterfaceClienteDao;
 import com.example.lumen.modelo.Cliente;
 
 import java.sql.Connection;
@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClienteDao implements InterfaceDAOcliente {
+public class ClienteDao implements InterfaceClienteDao {
 
     @Override
     public void crearCliente(Cliente cliente) {
@@ -25,7 +25,10 @@ public class ClienteDao implements InterfaceDAOcliente {
             ps.setString(2, cliente.getNombreCompleto());
             ps.setString(3, cliente.getCorreo());
             ps.setString(4, cliente.getNumero());
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se insertó el cliente (0 filas afectadas).");
+            }
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -91,7 +94,10 @@ public class ClienteDao implements InterfaceDAOcliente {
             ps.setString(2, cliente.getCorreo());
             ps.setString(3, cliente.getNumero());
             ps.setInt(4, cliente.getId());
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se encontró el cliente a actualizar (0 filas afectadas).");
+            }
 
         } catch (SQLException e) {
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
@@ -111,7 +117,10 @@ public class ClienteDao implements InterfaceDAOcliente {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se encontró el cliente a eliminar (0 filas afectadas).");
+            }
 
         } catch (SQLException e) {
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {

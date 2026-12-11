@@ -1,19 +1,19 @@
 package com.example.lumen.controller;
 
-import com.example.lumen.DAO.ClienteDao;
-import com.example.lumen.DAO.SessionDao;
+import com.example.lumen.Repositorios;
 import com.example.lumen.enums.EstadoSesion;
 import com.example.lumen.enums.TipoCobertura;
 import com.example.lumen.enums.TipoFondo;
 import com.example.lumen.enums.TipoSesion;
-import com.example.lumen.interfaces.InterfaceDAOcliente;
-import com.example.lumen.interfaces.InterfaceDao;
 import com.example.lumen.interfaces.Retoque;
 import com.example.lumen.modelo.Boda;
 import com.example.lumen.modelo.Cliente;
 import com.example.lumen.modelo.Corporativo;
+import com.example.lumen.modelo.GestorSesiones;
 import com.example.lumen.modelo.Retrato;
 import com.example.lumen.modelo.Sesion;
+import com.example.lumen.repository.ClienteRepository;
+import com.example.lumen.repository.SesionRepository;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -41,8 +41,9 @@ public class RegistrarSesionController {
 
     private String mensajeExito;
 
-    private final InterfaceDao interfaceDao = new SessionDao();
-    private final InterfaceDAOcliente clienteDao = new ClienteDao();
+    private final SesionRepository sesionRepo = Repositorios.sesiones();
+    private final ClienteRepository clienteRepo = Repositorios.clientes();
+    private final GestorSesiones gestorSesiones = new GestorSesiones();
 
     @FXML private ComboBox<Object> comboCliente;
     @FXML private CheckBox chkNuevoCliente;
@@ -77,7 +78,7 @@ public class RegistrarSesionController {
         configurarCombos();
         configurarTipo();
         try {
-            comboCliente.getItems().setAll(clienteDao.mostrarTodo());
+            comboCliente.getItems().setAll(clienteRepo.mostrarTodo());
             mostrarInfo("Los campos propios se habilitan según el tipo de sesión elegido.");
         } catch (Exception e) {
             mostrarError("No se pudieron cargar los clientes: " + e.getMessage());
@@ -238,21 +239,27 @@ public class RegistrarSesionController {
                 sesion.setEstado(estado);
                 sesion.setCliente(cliente);
                 actualizarPropios(tipo, sesion);
+                gestorSesiones.validar(sesion,
+                        sesionRepo.contarPorCliente(cliente.getId(), sesion.getId()),
+                        sesionRepo.contarNoEntregados(tipo.getId(), sesion.getId()));
                 if (chkNuevoCliente.isSelected()) {
-                    clienteDao.crearCliente(cliente);
+                    clienteRepo.crearCliente(cliente);
                 }
-                interfaceDao.actualizar(sesion);
+                sesionRepo.actualizar(sesion);
                 mensajeExito = "Sesión " + describir(sesion) + " actualizada · "
-                        + formatearCosto(sesion.calcularValor());
+                        + formatearCosto(sesion);
             } else {
                 String codigo = proximoCodigo(tipo);
-                sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, estado, cliente);
+                sesion = crear(tipo, codigo, descripcion, lugar, fecha, duracion, estado, cliente);
+                gestorSesiones.validar(sesion,
+                        sesionRepo.contarPorCliente(cliente.getId(), 0),
+                        sesionRepo.contarNoEntregados(tipo.getId(), 0));
                 if (chkNuevoCliente.isSelected()) {
-                    clienteDao.crearCliente(cliente);
+                    clienteRepo.crearCliente(cliente);
                 }
-                interfaceDao.agregar(sesion);
+                sesionRepo.agregar(sesion);
                 StringBuilder mensaje = new StringBuilder("Sesión " + describir(sesion)
-                        + " registrada · " + formatearCosto(sesion.calcularValor()));
+                        + " registrada · " + formatearCosto(sesion));
                 if (sesion instanceof Retoque retoque) {
                     mensaje.append(" · ").append(retoque.calcularRetoque()).append(" h de retoque");
                 }
@@ -308,17 +315,17 @@ public class RegistrarSesionController {
         return mensajeExito;
     }
 
-    private Sesion crear(int id, TipoSesion tipo, String codigo, String descripcion, String lugar,
+    private Sesion crear(TipoSesion tipo, String codigo, String descripcion, String lugar,
                          LocalDate fecha, int duracion, EstadoSesion estado, Cliente cliente) {
         return switch (tipo) {
-            case RETRATO -> new Retrato(id, codigo, descripcion, lugar, fecha, duracion,
+            case RETRATO -> new Retrato(codigo, descripcion, lugar, fecha, duracion,
                     estado, cliente,
                     entero(txtPersonas, "Personas", 1, 10), exigirFondo());
-            case BODA -> new Boda(id,codigo, descripcion, lugar, fecha, duracion,
+            case BODA -> new Boda(codigo, descripcion, lugar, fecha, duracion,
                     estado, cliente,
                     entero(txtInvitados, "Invitados", 10, 500),
                     entero(txtFotografos, "Fotógrafos", 1, 3));
-            case EVENTO_CORPORATIVO -> new Corporativo(id, codigo, descripcion, lugar, fecha, duracion,
+            case EVENTO_CORPORATIVO -> new Corporativo(codigo, descripcion, lugar, fecha, duracion,
                     estado, cliente,
                     entero(txtAsistentes, "Asistentes", 10, 1000), exigirCobertura());
         };
@@ -356,7 +363,7 @@ public class RegistrarSesionController {
             if (!telefono.matches("\\d{9}")) {
                 throw new IllegalArgumentException("El teléfono debe tener exactamente 9 dígitos.");
             }
-            if (clienteDao.existeCliente(rut)) {
+            if (clienteRepo.existeCliente(rut)) {
                 throw new IllegalArgumentException("Ya existe un cliente con el RUT " + rut + ".");
             }
             return new Cliente(0, rut, nombre, correo, telefono);
@@ -429,7 +436,7 @@ public class RegistrarSesionController {
 
     private String proximoCodigo(TipoSesion tipo) {
         return String.format("%s-%04d", tipo.getPrefijo(),
-                interfaceDao.siguienteNumero(tipo.getPrefijo()));
+                sesionRepo.siguienteNumero(tipo.getPrefijo()));
     }
 
     private String describir(Sesion sesion) {
@@ -448,6 +455,10 @@ public class RegistrarSesionController {
 
     private String formatearCosto(double costo) {
         return String.format(LOCALE_CL, "$%,.0f", costo);
+    }
+
+    private String formatearCosto(Sesion sesion) {
+        return formatearCosto(sesion.calcularValor());
     }
 
     private void mostrarInfo(String mensaje) {

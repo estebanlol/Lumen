@@ -16,6 +16,12 @@ public class Boda extends Sesion implements Retoque {
         setCantFotografos(cantFotografos);
     }
 
+    public Boda(String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente, int cantInvitados, int cantFotografos) {
+        super(codigo, descripcion, lugar, fecha, duracionHoras, estado, cliente);
+        setCantInvitados(cantInvitados);
+        setCantFotografos(cantFotografos);
+    }
+
     @Override
     public double calcularValor(){
         return 350000 + 80000 * (cantFotografos - 1);

@@ -1,4 +1,4 @@
-package com.example.lumen.DAO;
+package com.example.lumen.dao;
 
 import com.example.lumen.conexion.ConexionDB;
 import com.example.lumen.enums.EstadoSesion;
@@ -116,7 +116,9 @@ public class SessionDao implements InterfaceDao {
 
             ps.setInt(14, sesion.getCliente().getId());
 
-            ps.executeUpdate();
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se insertó la sesión (0 filas afectadas).");
+            }
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -174,7 +176,9 @@ public class SessionDao implements InterfaceDao {
             ps.setInt(12, sesion.getCliente().getId());
             ps.setInt(13, sesion.getId());
 
-            ps.executeUpdate();
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se encontró la sesión a actualizar (0 filas afectadas).");
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -190,7 +194,10 @@ public class SessionDao implements InterfaceDao {
               PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se encontró la sesión a eliminar (0 filas afectadas).");
+            }
 
         }catch (SQLException e) {
             throw new RuntimeException(e);
@@ -220,6 +227,45 @@ public class SessionDao implements InterfaceDao {
                 }
             }
             return 1;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public long contarPorCliente(int idCliente, int excluirId) {
+        var sql = "SELECT COUNT(*) FROM sesion WHERE id_cliente = ? AND id <> ?";
+
+        try (Connection con = ConexionDB.getDataSource().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idCliente);
+            ps.setInt(2, excluirId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public long contarNoEntregados(int idTipo, int excluirId) {
+        var sql = "SELECT COUNT(*) FROM sesion WHERE id_tipo = ? AND estado <> ? AND id <> ?";
+
+        try (Connection con = ConexionDB.getDataSource().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idTipo);
+            ps.setString(2, EstadoSesion.ENTREGADA.name());
+            ps.setInt(3, excluirId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0;
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException(e);

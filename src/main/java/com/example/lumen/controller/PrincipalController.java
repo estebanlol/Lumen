@@ -1,11 +1,11 @@
 package com.example.lumen.controller;
 
-import com.example.lumen.DAO.SessionDao;
-import com.example.lumen.interfaces.InterfaceDao;
+import com.example.lumen.Repositorios;
 import com.example.lumen.modelo.Boda;
 import com.example.lumen.modelo.Corporativo;
 import com.example.lumen.modelo.Retrato;
 import com.example.lumen.modelo.Sesion;
+import com.example.lumen.repository.SesionRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -32,7 +32,7 @@ public class PrincipalController {
 
     private static final Locale LOCALE_CL = Locale.of("es", "CL");
 
-    private InterfaceDao interfaceDao = new SessionDao();
+    private final SesionRepository sesionRepo = Repositorios.sesiones();
 
     private final ObservableList<Sesion> datos = FXCollections.observableArrayList();
     private final FilteredList<Sesion> filtradas = new FilteredList<>(datos, p -> true);
@@ -56,7 +56,7 @@ public class PrincipalController {
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(tipoDe(c.getValue())));
         colCliente.setCellValueFactory(c -> new SimpleStringProperty(nombreCliente(c.getValue())));
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(estadoDe(c.getValue())));
-        colPrecio.setCellValueFactory(c -> new SimpleStringProperty(formatearCosto(c.getValue().calcularValor())));
+        colPrecio.setCellValueFactory(c -> new SimpleStringProperty(formatearCosto(c.getValue())));
 
         tablaSesiones.setItems(filtradas);
 
@@ -69,21 +69,21 @@ public class PrincipalController {
 
     @FXML
     private void mostrarTodo() {
-        if (!hayDao()) {
+        if (!hayRepositorio()) {
             datos.clear();
             return;
         }
         try {
-            datos.setAll(interfaceDao.mostrarTodo());
+            datos.setAll(sesionRepo.mostrarTodo());
         } catch (Exception e) {
             datos.clear();
             mostrarError("No se pudieron cargar las sesiones: " + e.getMessage());
         }
     }
 
-    private boolean hayDao() {
-        if (interfaceDao == null) {
-            mostrarError("No hay una implementación de DAO disponible.");
+    private boolean hayRepositorio() {
+        if (sesionRepo == null) {
+            mostrarError("No hay un repositorio de sesiones disponible.");
             return false;
         }
         return true;
@@ -120,7 +120,7 @@ public class PrincipalController {
             return;
         }
         try {
-            interfaceDao.eliminar(seleccionada.getId());
+            sesionRepo.eliminar(seleccionada.getId());
             mostrarTodo();
             mostrarExito("Sesión " + describir(seleccionada) + " eliminada.");
         } catch (Exception e) {
@@ -220,6 +220,10 @@ public class PrincipalController {
 
     private String formatearCosto(double costo) {
         return String.format(LOCALE_CL, "$%,.0f", costo);
+    }
+
+    private String formatearCosto(Sesion sesion) {
+        return formatearCosto(sesion.calcularValor());
     }
 
     private void mostrarExito(String mensaje) {

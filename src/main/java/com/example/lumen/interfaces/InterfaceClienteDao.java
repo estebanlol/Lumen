@@ -4,7 +4,7 @@ import com.example.lumen.modelo.Cliente;
 
 import java.util.List;
 
-public interface InterfaceDAOcliente {
+public interface InterfaceClienteDao {
 
     public void crearCliente(Cliente cliente);
     List<Cliente> mostrarTodo();
