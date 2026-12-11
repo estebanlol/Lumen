@@ -14,6 +14,16 @@ import com.example.lumen.modelo.Cliente;
 import com.example.lumen.modelo.Corporativo;
 import com.example.lumen.modelo.Retrato;
 import com.example.lumen.modelo.Sesion;
+import com.example.lumen.repository.ClienteRepository;
+import com.example.lumen.repository.ClienteRepositoryImpl;
+import com.example.lumen.repository.SesionRepository;
+import com.example.lumen.repository.SesionRepositoryImpl;
+// Imports nuevos
+import com.example.lumen.repository.ClienteRepository;
+import com.example.lumen.repository.ClienteRepositoryImpl;
+import com.example.lumen.repository.SesionRepository;
+import com.example.lumen.repository.SesionRepositoryImpl;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -59,8 +69,11 @@ public class RegistrarSesionController {
     private Sesion sesionEditando;
 
     // Mismo DAO que usa la ventana 1 (hoy es un stub; ver pendientes)
-    private final InterfaceDao interfaceDao = new SessionDao();
-    private final InterfaceDAOcliente clienteDao = new ClienteDao();
+    private final SesionRepository sessionRepository =
+            new SesionRepositoryImpl(new SessionDao());
+
+    private final ClienteRepository clienteRepository =
+            new ClienteRepositoryImpl(new ClienteDao());
 
     // ---------------------------- Cliente ----------------------------
     // TODO: cambiar a ComboBox<Cliente> y poblarlo desde ClienteDao
@@ -98,7 +111,7 @@ public class RegistrarSesionController {
         configurarCliente();
         configurarCombos();
         configurarTipo();
-        comboCliente.getItems().setAll(clienteDao.mostrarTodo());
+        comboCliente.getItems().setAll(clienteRepository.mostrarTodo());
         mostrarInfo("Los campos propios se habilitan según el tipo de sesión elegido.");
     }
 
@@ -261,9 +274,9 @@ public class RegistrarSesionController {
                 sesion.setCliente(cliente);
                 actualizarPropios(tipo, sesion);
                 if (chkNuevoCliente.isSelected()) {
-                    clienteDao.crearCliente(cliente);
+                    clienteRepository.crearCliente(cliente);
                 }
-                interfaceDao.actualizar(sesion);
+                sessionRepository.actualizar(sesion);
                 mostrarExito("Sesión " + describir(sesion) + " actualizada · "
                         + formatearCosto(sesion.calcularValor()));
             } else {
@@ -272,9 +285,9 @@ public class RegistrarSesionController {
                 // id = 0: la BD lo asignará con autoincremento al persistir
                 sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, cliente);
                 if (chkNuevoCliente.isSelected()) {   // <- esto es lo nuevo
-                    clienteDao.crearCliente(cliente);
+                    clienteRepository.crearCliente(cliente);
                 }
-                interfaceDao.agregar(sesion);   // TODO: SessionDao aún no persiste
+                sessionRepository.agregar(sesion);   // TODO: SessionDao aún no persiste
                 StringBuilder mensaje = new StringBuilder("Sesión " + describir(sesion)
                         + " registrada · " + formatearCosto(sesion.calcularValor()));
                 if (sesion instanceof Retoque retoque) {
@@ -455,7 +468,7 @@ public class RegistrarSesionController {
     /** Vista previa del próximo código sin consumirlo: RET-0001. */
     private String proximoCodigo(TipoSesion tipo) {
         return String.format("%s-%04d", tipo.getPrefijo(),
-                interfaceDao.siguienteNumero(tipo.getPrefijo()));
+                sessionRepository.siguienteNumero(tipo.getPrefijo()));
     }
 
     /** Entrega y consume el próximo código del tipo. */

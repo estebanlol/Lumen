@@ -6,9 +6,16 @@ import com.example.lumen.modelo.Boda;
 import com.example.lumen.modelo.Corporativo;
 import com.example.lumen.modelo.Retrato;
 import com.example.lumen.modelo.Sesion;
+import com.example.lumen.repository.SesionRepository;
+import com.example.lumen.repository.SesionRepositoryImpl;
+import com.mysql.cj.xdevapi.SessionFactory;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+
+import com.example.lumen.repository.SesionRepository;
+import com.example.lumen.repository.SesionRepositoryImpl;
+
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -36,7 +43,8 @@ public class PrincipalController {
 
     private static final Locale LOCALE_CL = Locale.of("es", "CL");
 
-    private InterfaceDao interfaceDao = new SessionDao();
+    private final SesionRepository sessionRepository =
+            new SesionRepositoryImpl(new SessionDao());
 
     // La tabla muestra esta lista filtrada, no la original
     private final ObservableList<Sesion> datos = FXCollections.observableArrayList();
@@ -81,7 +89,7 @@ public class PrincipalController {
             return;
         }
         try {
-            datos.setAll(interfaceDao.mostrarTodo());
+            datos.setAll(sessionRepository.mostrarTodo());
         } catch (Exception e) {
             datos.clear();
             mostrarError("No se pudieron cargar las sesiones: " + e.getMessage());
@@ -89,7 +97,7 @@ public class PrincipalController {
     }
 
     private boolean hayDao() {
-        if (interfaceDao == null) {
+        if (sessionRepository == null) {
             mostrarError("No hay una implementación de DAO disponible.");
             return false;
         }
@@ -130,7 +138,7 @@ public class PrincipalController {
             return;
         }
         try {
-            interfaceDao.eliminar(seleccionada.getId());
+            sessionRepository.eliminar(seleccionada.getId());
             mostrarTodo();
             mostrarExito("Sesión " + describir(seleccionada) + " eliminada.");
         } catch (Exception e) {

@@ -58,8 +58,5 @@ public class ClienteDao implements InterfaceDAOcliente {
         }
         return clientes;
     }
-    @Override
-    public boolean existeCliente(String rut) {
-        return false;
-    }
+
 }
