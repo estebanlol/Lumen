@@ -30,11 +30,8 @@ import javafx.util.StringConverter;
 
 import java.net.URL;
 import java.time.LocalDate;
-import java.util.EnumMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Ventana 2: Registrar sesión (cliente + sesión + datos propios del tipo).
@@ -48,22 +45,18 @@ public class RegistrarSesionController {
 
     private static final Locale LOCALE_CL = Locale.of("es", "CL");
 
-    /**
-     * Número siguiente del código por tipo (RET-0001, BOD-0001...).
-     * TODO: al implementar SessionDao, pedir el próximo número real a la BD
-     *       y comprobar que el código no esté repetido (regla C5).
-     */
-
-
     // Sesión que se está editando; null = modo registro
     private Sesion sesionEditando;
 
-    // Mismo DAO que usa la ventana 1 (hoy es un stub; ver pendientes)
+    // Mensaje de éxito para la ventana principal (se muestra al cerrar esta)
+    private String mensajeExito;
+
+    // Mismo DAO que usa la ventana 1
     private final InterfaceDao interfaceDao = new SessionDao();
     private final InterfaceDAOcliente clienteDao = new ClienteDao();
 
     // ---------------------------- Cliente ----------------------------
-    // TODO: cambiar a ComboBox<Cliente> y poblarlo desde ClienteDao
+    // Combo de clientes existentes (se puebla desde ClienteDao en initialize())
     @FXML private ComboBox<Object> comboCliente;
     @FXML private CheckBox chkNuevoCliente;
     @FXML private TextField txtRut;
@@ -79,6 +72,7 @@ public class RegistrarSesionController {
     @FXML private TextField txtLugar;
     @FXML private DatePicker dateFecha;
     @FXML private TextField txtDuracion;
+    @FXML private ComboBox<EstadoSesion> comboEstado;
 
     // --------------------- Datos propios del tipo --------------------
     @FXML private TextField txtPersonas;
@@ -98,8 +92,13 @@ public class RegistrarSesionController {
         configurarCliente();
         configurarCombos();
         configurarTipo();
-        comboCliente.getItems().setAll(clienteDao.mostrarTodo());
-        mostrarInfo("Los campos propios se habilitan según el tipo de sesión elegido.");
+        try {
+            comboCliente.getItems().setAll(clienteDao.mostrarTodo());
+            mostrarInfo("Los campos propios se habilitan según el tipo de sesión elegido.");
+        } catch (Exception e) {
+            // Sin BD la ventana igual abre; el error se ve en lblMensaje
+            mostrarError("No se pudieron cargar los clientes: " + e.getMessage());
+        }
     }
 
     /** Marcar "Registrar nuevo cliente" habilita RUT, nombre, correo y teléfono. */
@@ -152,6 +151,14 @@ public class RegistrarSesionController {
             @Override public String toString(TipoCobertura c) { return c == null ? "" : c.getEtiqueta(); }
             @Override public TipoCobertura fromString(String s) { return TipoCobertura.desdeTexto(s); }
         });
+
+        comboEstado.getItems().setAll(EstadoSesion.values());
+        comboEstado.setConverter(new StringConverter<>() {
+            @Override public String toString(EstadoSesion e) { return e == null ? "" : e.getEtiqueta(); }
+            @Override public EstadoSesion fromString(String s) { return EstadoSesion.desdeTexto(s); }
+        });
+        // Toda sesión nueva nace agendada (al editar se habilita el combo)
+        comboEstado.setValue(EstadoSesion.AGENDADA);
     }
 
     /** Solo se habilitan los campos del tipo elegido (como en la captura). */
@@ -179,7 +186,11 @@ public class RegistrarSesionController {
 
         // Vista previa del código que se asignará al guardar
         if (sesionEditando == null) {
-            txtCodigo.setText(proximoCodigo(tipo));
+            try {
+                txtCodigo.setText(proximoCodigo(tipo));
+            } catch (RuntimeException e) {
+                txtCodigo.clear();   // sin BD no hay código; se vuelve a pedir al guardar
+            }
         }
     }
 
@@ -248,6 +259,7 @@ public class RegistrarSesionController {
                 throw new IllegalArgumentException("Seleccione la fecha de la sesión.");
             }
             int duracion = entero(txtDuracion, "La duración", 1, 12);
+            EstadoSesion estado = exigirEstado();
             Cliente cliente = obtenerCliente();
 
             Sesion sesion;
@@ -258,29 +270,30 @@ public class RegistrarSesionController {
                 sesion.setLugar(lugar);
                 sesion.setFecha(fecha);
                 sesion.setDuracionHoras(duracion);
+                sesion.setEstado(estado);
                 sesion.setCliente(cliente);
                 actualizarPropios(tipo, sesion);
                 if (chkNuevoCliente.isSelected()) {
                     clienteDao.crearCliente(cliente);
                 }
                 interfaceDao.actualizar(sesion);
-                mostrarExito("Sesión " + describir(sesion) + " actualizada · "
-                        + formatearCosto(sesion.calcularValor()));
+                mensajeExito = "Sesión " + describir(sesion) + " actualizada · "
+                        + formatearCosto(sesion.calcularValor());
             } else {
                 // Modo registro: construye la subclase según el tipo
                 String codigo = proximoCodigo(tipo);
                 // id = 0: la BD lo asignará con autoincremento al persistir
-                sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, cliente);
-                if (chkNuevoCliente.isSelected()) {   // <- esto es lo nuevo
+                sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, estado, cliente);
+                if (chkNuevoCliente.isSelected()) {
                     clienteDao.crearCliente(cliente);
                 }
-                interfaceDao.agregar(sesion);   // TODO: SessionDao aún no persiste
+                interfaceDao.agregar(sesion);
                 StringBuilder mensaje = new StringBuilder("Sesión " + describir(sesion)
                         + " registrada · " + formatearCosto(sesion.calcularValor()));
                 if (sesion instanceof Retoque retoque) {
                     mensaje.append(" · ").append(retoque.calcularRetoque()).append(" h de retoque");
                 }
-                mostrarExito(mensaje.toString());
+                mensajeExito = mensaje.toString();
                 limpiarSesion();
             }
 
@@ -315,6 +328,8 @@ public class RegistrarSesionController {
         txtLugar.setText(sesion.getLugar());
         dateFecha.setValue(sesion.getFecha());
         txtDuracion.setText(String.valueOf(sesion.getDuracionHoras()));
+        comboEstado.setValue(sesion.getEstado());
+        comboEstado.setDisable(false);   // al editar sí se puede cambiar el estado
 
         if (sesion instanceof Retrato retrato) {
             txtPersonas.setText(String.valueOf(retrato.getCantPersonas()));
@@ -333,21 +348,26 @@ public class RegistrarSesionController {
         mostrarInfo("Editando " + describir(sesion) + ".");
     }
 
+    /** Mensaje de éxito para que la ventana principal lo muestre al cerrar. */
+    public String getMensajeExito() {
+        return mensajeExito;
+    }
+
     // --------------------------- Utilidades ---------------------------
 
     /** Crea la subclase que corresponde según el tipo. */
     private Sesion crear(int id, TipoSesion tipo, String codigo, String descripcion, String lugar,
-                         LocalDate fecha, int duracion, Cliente cliente) {
+                         LocalDate fecha, int duracion, EstadoSesion estado, Cliente cliente) {
         return switch (tipo) {
             case RETRATO -> new Retrato(id, codigo, descripcion, lugar, fecha, duracion,
-                    EstadoSesion.AGENDADA, cliente,
+                    estado, cliente,
                     entero(txtPersonas, "Personas", 1, 10), exigirFondo());
             case BODA -> new Boda(id,codigo, descripcion, lugar, fecha, duracion,
-                    EstadoSesion.AGENDADA, cliente,
+                    estado, cliente,
                     entero(txtInvitados, "Invitados", 10, 500),
                     entero(txtFotografos, "Fotógrafos", 1, 3));
             case EVENTO_CORPORATIVO -> new Corporativo(id, codigo, descripcion, lugar, fecha, duracion,
-                    EstadoSesion.AGENDADA, cliente,
+                    estado, cliente,
                     entero(txtAsistentes, "Asistentes", 10, 1000), exigirCobertura());
         };
     }
@@ -386,7 +406,10 @@ public class RegistrarSesionController {
             if (!telefono.matches("\\d{9}")) {
                 throw new IllegalArgumentException("El teléfono debe tener exactamente 9 dígitos.");
             }
-            return new Cliente(0, "", nombre, correo, telefono);
+            if (clienteDao.existeCliente(rut)) {
+                throw new IllegalArgumentException("Ya existe un cliente con el RUT " + rut + ".");
+            }
+            return new Cliente(0, rut, nombre, correo, telefono);
         }
         if (comboCliente.getValue() instanceof Cliente cliente) {
             return cliente;
@@ -450,6 +473,13 @@ public class RegistrarSesionController {
         return comboCobertura.getValue();
     }
 
+    private EstadoSesion exigirEstado() {
+        if (comboEstado.getValue() == null) {
+            throw new IllegalArgumentException("Elija el estado de la sesión.");
+        }
+        return comboEstado.getValue();
+    }
+
     // --------------------------- Códigos (C5) ---------------------------
 
     /** Vista previa del próximo código sin consumirlo: RET-0001. */
@@ -457,8 +487,6 @@ public class RegistrarSesionController {
         return String.format("%s-%04d", tipo.getPrefijo(),
                 interfaceDao.siguienteNumero(tipo.getPrefijo()));
     }
-
-    /** Entrega y consume el próximo código del tipo. */
 
     // --------------------------- Mensajes ---------------------------
 
@@ -479,10 +507,6 @@ public class RegistrarSesionController {
 
     private String formatearCosto(double costo) {
         return String.format(LOCALE_CL, "$%,.0f", costo);
-    }
-
-    private void mostrarExito(String mensaje) {
-        mostrarMensaje(mensaje, "#eef5ec", "#a9cfa1", "#1e4620");
     }
 
     private void mostrarInfo(String mensaje) {

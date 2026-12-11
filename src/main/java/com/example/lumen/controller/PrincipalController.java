@@ -53,6 +53,7 @@ public class PrincipalController {
     @FXML private Button btnNuevo;
     @FXML private Button btnEditar;
     @FXML private Button btnEliminar;
+    @FXML private Button btnGestionClientes;
 
     @FXML
     private void initialize() {
@@ -139,6 +140,37 @@ public class PrincipalController {
     }
 
     /**
+     * Botón "Gestión de clientes": abre la ventana con la lista de clientes
+     * para editarlos o eliminarlos.
+     */
+    @FXML
+    private void onGestionClientes() {
+        abrirGestionClientes();
+    }
+
+    /**
+     * Abre la ventana 3 (gestión de clientes).
+     * Se refresca la tabla al cerrarla.
+     */
+    private void abrirGestionClientes() {
+        URL url = getClass().getResource("/com/example/lumen/view/clientes.fxml");
+        if (url == null) {
+            throw new IllegalStateException("No se encontró clientes.fxml en /com/example/lumen/view/");
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(url);
+            Parent raiz = loader.load();
+            Stage ventana = new Stage();
+            ventana.setTitle("Gestión de clientes");
+            ventana.setScene(new Scene(raiz, 720, 560));
+            ventana.setOnHidden(e -> mostrarTodo());  // refresca al volver
+            ventana.show();
+        } catch (IOException e) {
+            throw new RuntimeException("No se pudo abrir la ventana de gestión de clientes", e);
+        }
+    }
+
+    /**
      * Abre la ventana 2. Si se pasa una sesión es modo edición
      * (se recarga la tabla al cerrar la ventana).
      */
@@ -159,7 +191,13 @@ public class PrincipalController {
                     ? "Registrar sesión"
                     : "Editar sesión " + describir(sesion));
             ventana.setScene(new Scene(raiz, 760, 740));
-            ventana.setOnHidden(e -> mostrarTodo());  // refresca al volver
+            ventana.setOnHidden(e -> {
+                mostrarTodo();
+                String exito = controlador.getMensajeExito();
+                if (exito != null) {
+                    mostrarExito(exito);
+                }
+            });  // refresca la tabla y muestra el resultado al volver
             ventana.show();
         } catch (IOException e) {
             throw new RuntimeException("No se pudo abrir la ventana Registrar sesión", e);

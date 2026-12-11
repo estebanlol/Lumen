@@ -61,9 +61,10 @@
 
     <GridPane hgap="10.0" vgap="8.0">
         <columnConstraints>
-            <ColumnConstraints percentWidth="33" hgrow="ALWAYS"/>
-            <ColumnConstraints percentWidth="33" hgrow="ALWAYS"/>
-            <ColumnConstraints percentWidth="34" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
         </columnConstraints>
 
         <Label text="Tipo" GridPane.rowIndex="0" styleClass="ayuda"/>
@@ -80,11 +81,15 @@
         <Label text="Lugar" GridPane.rowIndex="2" styleClass="ayuda"/>
         <Label text="Fecha" GridPane.columnIndex="1" GridPane.rowIndex="2" styleClass="ayuda"/>
         <Label text="Duración en horas (1 a 12)" GridPane.columnIndex="2" GridPane.rowIndex="2" styleClass="ayuda"/>
+        <!-- Al crear queda en Agendada; al editar se habilita -->
+        <Label text="Estado" GridPane.columnIndex="3" GridPane.rowIndex="2" styleClass="ayuda"/>
 
         <TextField fx:id="txtLugar" GridPane.rowIndex="3" styleClass="campo" promptText="Estudio Lumen"/>
         <DatePicker fx:id="dateFecha" GridPane.columnIndex="1" GridPane.rowIndex="3" styleClass="campo"/>
         <TextField fx:id="txtDuracion" GridPane.columnIndex="2" GridPane.rowIndex="3" styleClass="campo"
                    promptText="2"/>
+        <ComboBox fx:id="comboEstado" styleClass="combo" GridPane.columnIndex="3" GridPane.rowIndex="3"
+                  promptText="Agendada" disable="true"/>
     </GridPane>
 
     <!-- ==================== DATOS PROPIOS DEL TIPO ==================== -->

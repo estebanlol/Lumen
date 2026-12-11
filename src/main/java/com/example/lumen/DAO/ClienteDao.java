@@ -34,6 +34,11 @@ public class ClienteDao implements InterfaceDAOcliente {
             }
 
         } catch (SQLException e) {
+            // 23xxx = violación de integridad: el RUT o el correo ya existen
+            if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
+                throw new RuntimeException(
+                        "Ya existe un cliente con ese RUT o correo.", e);
+            }
             throw new RuntimeException(e);
         }
     }
@@ -60,6 +65,64 @@ public class ClienteDao implements InterfaceDAOcliente {
     }
     @Override
     public boolean existeCliente(String rut) {
-        return false;
+        var sql = "SELECT 1 FROM cliente WHERE rut = ?";
+
+        try (Connection con = ConexionDB.getDataSource().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void actualizarCliente(Cliente cliente) {
+
+        // El RUT no se actualiza: solo nombre, correo y teléfono
+        var sql = "UPDATE cliente SET nombre_completo = ?, correo = ?, telefono = ? WHERE id = ?";
+
+        try (Connection con = ConexionDB.getDataSource().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, cliente.getNombreCompleto());
+            ps.setString(2, cliente.getCorreo());
+            ps.setString(3, cliente.getNumero());
+            ps.setInt(4, cliente.getId());
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            // 23xxx = violación de integridad: el correo ya es de otro cliente
+            if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
+                throw new RuntimeException(
+                        "Ya existe otro cliente con ese correo.", e);
+            }
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void eliminarCliente(int id) {
+
+        var sql = "DELETE FROM cliente WHERE id = ?";
+
+        try (Connection con = ConexionDB.getDataSource().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            // 23xxx = violación de integridad: el cliente aún tiene sesiones (FK)
+            if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
+                throw new RuntimeException(
+                        "El cliente tiene sesiones asociadas y no se puede eliminar.", e);
+            }
+            throw new RuntimeException(e);
+        }
     }
 }
