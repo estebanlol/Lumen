@@ -18,7 +18,7 @@ public abstract class Sesion {
 
     protected Sesion(int id, String codigo, String descripcion, String lugar, LocalDate fecha, int duracionHoras, EstadoSesion estado, Cliente cliente) {
         this.id = id;
-        this.codigo = codigo;
+        setCodigo(codigo);
         this.descripcion = descripcion;
         this.lugar = lugar;
         this.fecha = fecha;
