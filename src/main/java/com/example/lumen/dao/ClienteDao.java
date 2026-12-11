@@ -25,7 +25,10 @@ public class ClienteDao implements InterfaceClienteDao {
             ps.setString(2, cliente.getNombreCompleto());
             ps.setString(3, cliente.getCorreo());
             ps.setString(4, cliente.getNumero());
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se insertó el cliente (0 filas afectadas).");
+            }
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -91,7 +94,10 @@ public class ClienteDao implements InterfaceClienteDao {
             ps.setString(2, cliente.getCorreo());
             ps.setString(3, cliente.getNumero());
             ps.setInt(4, cliente.getId());
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se encontró el cliente a actualizar (0 filas afectadas).");
+            }
 
         } catch (SQLException e) {
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {
@@ -111,7 +117,10 @@ public class ClienteDao implements InterfaceClienteDao {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se encontró el cliente a eliminar (0 filas afectadas).");
+            }
 
         } catch (SQLException e) {
             if (e.getSQLState() != null && e.getSQLState().startsWith("23")) {

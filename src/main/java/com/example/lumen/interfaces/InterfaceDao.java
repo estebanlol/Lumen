@@ -16,4 +16,8 @@ public interface InterfaceDao {
 
  int siguienteNumero(String prefijo);
 
+ long contarPorCliente(int idCliente, int excluirId);
+
+ long contarNoEntregados(int idTipo, int excluirId);
+
 }

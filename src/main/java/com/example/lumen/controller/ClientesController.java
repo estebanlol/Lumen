@@ -1,8 +1,8 @@
 package com.example.lumen.controller;
 
-import com.example.lumen.dao.ClienteDao;
-import com.example.lumen.interfaces.InterfaceClienteDao;
+import com.example.lumen.Repositorios;
 import com.example.lumen.modelo.Cliente;
+import com.example.lumen.repository.ClienteRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -21,7 +21,7 @@ import java.util.Optional;
 
 public class ClientesController {
 
-    private final InterfaceClienteDao clienteDao = new ClienteDao();
+    private final ClienteRepository clienteRepo = Repositorios.clientes();
 
     private final ObservableList<Cliente> datos = FXCollections.observableArrayList();
     private final FilteredList<Cliente> filtradas = new FilteredList<>(datos, p -> true);
@@ -67,7 +67,7 @@ public class ClientesController {
 
     private void mostrarTodo() {
         try {
-            datos.setAll(clienteDao.mostrarTodo());
+            datos.setAll(clienteRepo.mostrarTodo());
         } catch (Exception e) {
             datos.clear();
             mostrarError("No se pudieron cargar los clientes: " + e.getMessage());
@@ -144,7 +144,7 @@ public class ClientesController {
 
     private void agregarCliente(String nombre, String correo, String telefono) {
         String rut = requerido(txtRut, "El RUT");
-        if (clienteDao.existeCliente(rut)) {
+        if (clienteRepo.existeCliente(rut)) {
             throw new IllegalArgumentException("Ya existe un cliente con el RUT " + rut + ".");
         }
 
@@ -158,7 +158,7 @@ public class ClientesController {
         }
 
         Cliente nuevo = new Cliente(0, rut, nombre, correo, telefono);
-        clienteDao.crearCliente(nuevo);
+        clienteRepo.crearCliente(nuevo);
         cargarCliente(null);
         mostrarTodo();
         mostrarExito("Cliente " + nombre + " agregado.");
@@ -176,7 +176,7 @@ public class ClientesController {
 
         Cliente actualizado = new Cliente(clienteEditando.getId(), clienteEditando.getRut(),
                 nombre, correo, telefono);
-        clienteDao.actualizarCliente(actualizado);
+        clienteRepo.actualizarCliente(actualizado);
         tablaClientes.getSelectionModel().clearSelection();
         mostrarTodo();
         mostrarExito("Cliente " + nombre + " actualizado.");
@@ -199,7 +199,7 @@ public class ClientesController {
             return;
         }
         try {
-            clienteDao.eliminarCliente(seleccionado.getId());
+            clienteRepo.eliminarCliente(seleccionado.getId());
             tablaClientes.getSelectionModel().clearSelection();
             mostrarTodo();
             mostrarExito("Cliente " + seleccionado.getNombreCompleto() + " eliminado.");
