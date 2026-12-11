@@ -49,5 +49,7 @@
         <Button fx:id="btnNuevo"   text="+ Nuevo"   onAction="#onNuevo"   styleClass="button, button-primario"/>
         <Button fx:id="btnEditar"  text="Editar"    onAction="#onEditar"  styleClass="button"/>
         <Button fx:id="btnEliminar" text="Eliminar" onAction="#onEliminar" styleClass="button"/>
+        <Button fx:id="btnGestionClientes" text="Gestión de clientes" onAction="#onGestionClientes"
+                styleClass="button"/>
     </HBox>
 </VBox>

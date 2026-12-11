@@ -1,7 +1,5 @@
 package com.example.lumen.modelo;
 
-import com.mysql.cj.util.DnsSrv;
-
 public class Cliente {
 
     private int id;
@@ -63,7 +61,7 @@ public class Cliente {
     }
 
     public void setNumero(String numero) {
-            if(numero.length() != 9 || numero == null){
+            if(numero == null || numero.length() != 9){
                 throw new IllegalArgumentException("Solo se permite tener 9 dijitos");
             }
             this.numero = numero;

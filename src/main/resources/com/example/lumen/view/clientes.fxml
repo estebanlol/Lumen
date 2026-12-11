@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Ventana 3: gestión de clientes (editar o eliminar uno) -->
+<VBox spacing="12.0" stylesheets="@styles.css" styleClass="root"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.example.lumen.controller.ClientesController">
+    <padding>
+        <Insets top="16.0" right="18.0" bottom="16.0" left="18.0"/>
+    </padding>
+
+    <Label text="Gestión de clientes" styleClass="titulo"/>
+
+    <!-- Búsqueda en tiempo real por RUT, nombre o correo -->
+    <HBox spacing="12.0" alignment="CENTER_LEFT">
+        <TextField fx:id="campoBusqueda" styleClass="campo" promptText="Buscar por RUT, nombre o correo"
+                   HBox.hgrow="ALWAYS"/>
+        <Label text="Búsqueda en tiempo real" styleClass="ayuda"/>
+    </HBox>
+
+    <TableView fx:id="tablaClientes" styleClass="tabla" VBox.vgrow="ALWAYS">
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="colRut"      text="RUT"      prefWidth="130.0"/>
+            <TableColumn fx:id="colNombre"   text="Nombre"   prefWidth="220.0"/>
+            <TableColumn fx:id="colCorreo"   text="Correo"   prefWidth="200.0"/>
+            <TableColumn fx:id="colTelefono" text="Teléfono" prefWidth="120.0"/>
+        </columns>
+        <placeholder>
+            <Label text="Aún no hay clientes registrados" styleClass="ayuda"/>
+        </placeholder>
+    </TableView>
+
+    <!-- ============================ DATOS DEL CLIENTE ============================ -->
+    <Label text="Datos del cliente" styleClass="seccion"/>
+    <Label text="Seleccione un cliente de la tabla para editarlo, o pulse Agregar cliente para registrar uno nuevo."
+           styleClass="ayuda"/>
+
+    <GridPane hgap="10.0" vgap="8.0">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+            <ColumnConstraints percentWidth="25" hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="RUT (no editable al editar)" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Nombre completo" GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Correo" GridPane.columnIndex="2" GridPane.rowIndex="0" styleClass="ayuda"/>
+        <Label text="Teléfono" GridPane.columnIndex="3" GridPane.rowIndex="0" styleClass="ayuda"/>
+
+        <TextField fx:id="txtRut" GridPane.rowIndex="1" styleClass="campo" disable="true"
+                   promptText="12.345.678-5"/>
+        <TextField fx:id="txtNombre" GridPane.columnIndex="1" GridPane.rowIndex="1" styleClass="campo"
+                   disable="true"/>
+        <TextField fx:id="txtCorreo" GridPane.columnIndex="2" GridPane.rowIndex="1" styleClass="campo"
+                   disable="true"/>
+        <TextField fx:id="txtTelefono" GridPane.columnIndex="3" GridPane.rowIndex="1" styleClass="campo"
+                   disable="true"/>
+    </GridPane>
+
+    <!-- Mensajes de éxito / error / información -->
+    <Label fx:id="lblMensaje" text="" wrapText="true" minHeight="36.0" styleClass="ayuda"/>
+
+    <HBox spacing="10.0" alignment="CENTER_LEFT">
+        <Button fx:id="btnAgregar" text="Agregar cliente" onAction="#onAgregar" styleClass="button"/>
+        <Button fx:id="btnGuardar" text="Guardar cambios" onAction="#onGuardar"
+                styleClass="button, button-primario" disable="true"/>
+        <Button fx:id="btnEliminar" text="Eliminar cliente" onAction="#onEliminar" styleClass="button"/>
+        <Button fx:id="btnCerrar"   text="Cerrar"           onAction="#onCerrar"   styleClass="button"/>
+    </HBox>
+</VBox>

@@ -14,7 +14,6 @@ import java.util.List;
 
 public class SessionDao implements InterfaceDao {
 
-    // Incompleto
     @Override
     public List<Sesion> mostrarTodo() {
         List<Sesion> sesiones = new ArrayList<>();
@@ -39,7 +38,7 @@ public class SessionDao implements InterfaceDao {
                 var lugar = rs.getString("lugar");
                 LocalDate fecha = rs.getDate("fecha").toLocalDate();
                 var duracionHoras = rs.getInt("duracion_horas");
-                EstadoSesion estado = EstadoSesion.valueOf(rs.getString("estado"));
+                EstadoSesion estado = EstadoSesion.desdeTexto(rs.getString("estado"));
 
                 // Cliente al que pertenece la sesion
                 Cliente cliente = new Cliente(rs.getInt("cli_id"), rs.getString("rut"), rs.getString("nombre_completo"),
@@ -49,7 +48,7 @@ public class SessionDao implements InterfaceDao {
                 switch (rs.getInt("id_tipo")) {
                     case 1 -> sesiones.add(new Retrato(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
                             cliente, rs.getInt("cantidad_personas"),
-                            TipoFondo.valueOf(rs.getString("tipo_fondo"))));
+                            TipoFondo.desdeTexto(rs.getString("tipo_fondo"))));
 
                     case 2 -> sesiones.add(new Boda(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
                             cliente, rs.getInt("cantidad_invitados"),
@@ -57,14 +56,15 @@ public class SessionDao implements InterfaceDao {
 
                     case 3 -> sesiones.add(new Corporativo(id, codigo, descripcion, lugar, fecha, duracionHoras, estado,
                             cliente, rs.getInt("cantidad_asistentes"),
-                            TipoCobertura.valueOf(rs.getString("tipo_cobertura"))));
+                            TipoCobertura.desdeTexto(rs.getString("tipo_cobertura"))));
 
-                    default -> { }
+                    default -> throw new IllegalStateException(
+                            "Tipo de sesión desconocido en la BD (id_tipo=" + rs.getInt("id_tipo") + ")");
                 }
             }
 
-        }catch (SQLException e){
-            e.printStackTrace();
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudieron cargar las sesiones", e);
         }
         return sesiones;
     }
@@ -80,7 +80,7 @@ public class SessionDao implements InterfaceDao {
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try( Connection con = ConexionDB.getDataSource().getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, sesion.getCodigo());
             ps.setInt(2, sesion.getIdTipo());
@@ -125,7 +125,12 @@ public class SessionDao implements InterfaceDao {
 
             ps.executeUpdate();
 
-
+            // El id lo asigna la BD con autoincremento
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    sesion.setId(rs.getInt(1));
+                }
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -213,7 +218,13 @@ public class SessionDao implements InterfaceDao {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next() && rs.getString(1) != null) {
                     String ultimo = rs.getString(1);   // ej: RET-0003
-                    return Integer.parseInt(ultimo.substring(ultimo.indexOf('-') + 1)) + 1;
+                    int guion = ultimo.lastIndexOf('-');
+                    String sufijo = (guion >= 0 ? ultimo.substring(guion + 1) : ultimo).trim();
+                    try {
+                        return Integer.parseInt(sufijo) + 1;
+                    } catch (NumberFormatException e) {
+                        throw new IllegalStateException("Código inválido en la BD: " + ultimo, e);
+                    }
                 }
             }
             return 1;   // aún no hay sesiones de este tipo
