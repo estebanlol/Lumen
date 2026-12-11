@@ -136,10 +136,90 @@ public class SessionDao implements InterfaceDao {
     @Override
     public void actualizar(Sesion sesion) {
 
+        var sql = "UPDATE sesion SET descripcion = ?, lugar = ?, fecha = ?, duracion_horas = ?, estado = ?, " +
+                "cantidad_personas = ?, tipo_fondo = ?, " +
+                "cantidad_invitados = ?, cantidad_fotografos = ?, " +
+                "cantidad_asistentes = ?, tipo_cobertura = ?, id_cliente = ? " +
+                "WHERE id = ?";
+
+        try (Connection con = ConexionDB.getDataSource().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, sesion.getDescripcion());
+            ps.setString(2, sesion.getLugar());
+            ps.setDate(3, java.sql.Date.valueOf(sesion.getFecha()));
+            ps.setInt(4, sesion.getDuracionHoras());
+            ps.setString(5, sesion.getEstado().name());
+
+            for (int i = 6; i <= 11; i++) {
+                ps.setNull(i, Types.NULL);
+            }
+
+            switch (sesion.getIdTipo()) {
+                case 1 -> {
+                    Retrato r = (Retrato) sesion;
+                    ps.setInt(6, r.getCantPersonas());
+                    ps.setString(7, r.getTipoFondo().name());
+                }
+                case 2 -> {
+                    Boda b = (Boda) sesion;
+                    ps.setInt(8, b.getCantInvitados());
+                    ps.setInt(9, b.getCantFotografos());
+                }
+                case 3 -> {
+                    Corporativo c = (Corporativo) sesion;
+                    ps.setInt(10, c.getCantAsistentes());
+                    ps.setString(11, c.getTipoCobertura().name());
+                }
+                default -> throw new IllegalStateException("Tipo de sesión desconocido: " + sesion.getIdTipo());
+            }
+
+            ps.setInt(12, sesion.getCliente().getId());
+            ps.setInt(13, sesion.getId());
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     public void eliminar(int id) {
 
+        var sql = "DELETE FROM sesion WHERE id = ?";
+
+        try ( Connection con = ConexionDB.getDataSource().getConnection();
+              PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ps.executeUpdate();
+
+        }catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public int siguienteNumero(String prefijo) {
+        var sql = "SELECT MAX(codigo) FROM sesion WHERE codigo LIKE ?";
+
+        try (Connection con = ConexionDB.getDataSource().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, prefijo + "-%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && rs.getString(1) != null) {
+                    String ultimo = rs.getString(1);   // ej: RET-0003
+                    return Integer.parseInt(ultimo.substring(ultimo.indexOf('-') + 1)) + 1;
+                }
+            }
+            return 1;   // aún no hay sesiones de este tipo
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

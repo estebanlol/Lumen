@@ -53,14 +53,7 @@ public class RegistrarSesionController {
      * TODO: al implementar SessionDao, pedir el próximo número real a la BD
      *       y comprobar que el código no esté repetido (regla C5).
      */
-    private static final Map<TipoSesion, AtomicInteger> SIGUIENTE =
-            new EnumMap<>(TipoSesion.class);
 
-    static {
-        for (TipoSesion tipo : TipoSesion.values()) {
-            SIGUIENTE.put(tipo, new AtomicInteger(1));
-        }
-    }
 
     // Sesión que se está editando; null = modo registro
     private Sesion sesionEditando;
@@ -267,11 +260,15 @@ public class RegistrarSesionController {
                 sesion.setDuracionHoras(duracion);
                 sesion.setCliente(cliente);
                 actualizarPropios(tipo, sesion);
+                if (chkNuevoCliente.isSelected()) {
+                    clienteDao.crearCliente(cliente);
+                }
+                interfaceDao.actualizar(sesion);
                 mostrarExito("Sesión " + describir(sesion) + " actualizada · "
                         + formatearCosto(sesion.calcularValor()));
             } else {
                 // Modo registro: construye la subclase según el tipo
-                String codigo = tomarCodigo(tipo);
+                String codigo = proximoCodigo(tipo);
                 // id = 0: la BD lo asignará con autoincremento al persistir
                 sesion = crear(0, tipo, codigo, descripcion, lugar, fecha, duracion, cliente);
                 if (chkNuevoCliente.isSelected()) {   // <- esto es lo nuevo
@@ -286,6 +283,8 @@ public class RegistrarSesionController {
                 mostrarExito(mensaje.toString());
                 limpiarSesion();
             }
+
+            onCancelar(); // cierra la ventana, sirve para agregar y editar
         } catch (IllegalArgumentException e) {
             mostrarError(e.getMessage());
         } catch (Exception e) {
@@ -455,13 +454,11 @@ public class RegistrarSesionController {
 
     /** Vista previa del próximo código sin consumirlo: RET-0001. */
     private String proximoCodigo(TipoSesion tipo) {
-        return String.format("%s-%04d", tipo.getPrefijo(), SIGUIENTE.get(tipo).get());
+        return String.format("%s-%04d", tipo.getPrefijo(),
+                interfaceDao.siguienteNumero(tipo.getPrefijo()));
     }
 
     /** Entrega y consume el próximo código del tipo. */
-    private String tomarCodigo(TipoSesion tipo) {
-        return String.format("%s-%04d", tipo.getPrefijo(), SIGUIENTE.get(tipo).getAndIncrement());
-    }
 
     // --------------------------- Mensajes ---------------------------
 

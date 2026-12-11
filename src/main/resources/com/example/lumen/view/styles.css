@@ -70,14 +70,17 @@
 }
 
 /* Cabecera y celdas de la tabla principal */
+/* Cabecera y celdas de la tabla principal */
 .tabla {
-    -fx-background-color: transparent;
+    -fx-background-color: #0b0b0d;
+    -fx-control-inner-background: #0b0b0d;
     -fx-table-cell-border-color: transparent;
 }
 
+.tabla .column-header-background,
+.tabla .column-header-background .filler,
 .tabla .column-header {
     -fx-background-color: #131316;
-    -fx-text-fill: #cfcfd6;
 }
 
 .tabla .column-header .label {
@@ -85,18 +88,24 @@
     -fx-alignment: center-left;
 }
 
+.tabla .table-row-cell {
+    -fx-background-color: #0b0b0d;
+    -fx-border-color: transparent transparent #1f1f24 transparent;
+}
+
 .tabla .table-cell {
     -fx-background-color: transparent;
     -fx-text-fill: #e8e8ea;
+    -fx-border-color: transparent;
     -fx-padding: 8 10 8 10;
-}
-
-.tabla .table-row-cell:filled:selected {
-    -fx-background-color: #1d3f66;
 }
 
 .tabla .table-row-cell:filled:hover {
     -fx-background-color: #1a1a1f;
+}
+
+.tabla .table-row-cell:filled:selected {
+    -fx-background-color: #1d3f66;
 }
 
 .check-box {
